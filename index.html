@@ -361,8 +361,9 @@ if(!FB){
 /* ============================ الحالة ============================ */
 const data={expenses:[],revenues:[],clients:[],invoices:[],treasury:[],dues:[]};
 const VIEWER_EMAILS=['dr.mostafa@ing.com'];
-let viewer=false;
-const viewOk=v=>!viewer||v==='dash'||v==='track';
+const TREASURER_EMAILS=['infra.amira@ing.com'];
+let viewer=false,treasurer=false;
+const viewOk=v=>treasurer?v==='safe':(!viewer||v==='dash'||v==='track');
 let user=null,view=location.hash.slice(1)||'entry',entryCol='expenses';
 const ui={q:'',month:'',cat:'',limit:200,period:'',ftab:'income',facc:'',flimit:300};
 const sortRows=a=>a.slice().sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.t||0)-(x.t||0));
@@ -882,7 +883,7 @@ function renderNav(){
   $('#burger').onclick=()=>document.body.classList.toggle('open');$('#bd').onclick=()=>document.body.classList.remove('open');
 }
 function render(){
-  if(!viewOk(view))view='dash';
+  if(!viewOk(view))view=treasurer?'safe':'dash';
   renderNav();
   if(view==='entry')renderEntry();
   else if(COLNAMES.includes(view)){ui.limit=200;renderTable(view)}
@@ -916,13 +917,14 @@ let started=false;
 store.onAuth(u=>{
   user=u;
   viewer=!!(u&&VIEWER_EMAILS.includes(String(u.email).toLowerCase()));
+  treasurer=!!(u&&TREASURER_EMAILS.includes(String(u.email).toLowerCase()));
   document.body.classList.toggle('viewer',viewer);
   $('#login').classList.toggle('hidden',!!u);
-  $('#who').textContent=u?u.email+(viewer?' (عرض فقط)':''):'';
+  $('#who').textContent=u?u.email+(viewer?' (عرض فقط)':treasurer?' (الخزنة فقط)':''):'';
   $('#logout').classList.toggle('hidden',!(u&&FB));
   if(u&&!started){
     started=true;
-    [...COLNAMES,'invoices','treasury','dues'].filter(c=>!viewer||(c!=='treasury'&&c!=='dues')).forEach(c=>store.subscribe(c,rows=>{data[c]=rows;onData(c)}));
+    [...COLNAMES,'invoices','treasury','dues'].filter(c=>treasurer?(c==='treasury'||c==='dues'):(!viewer||(c!=='treasury'&&c!=='dues'))).forEach(c=>store.subscribe(c,rows=>{data[c]=rows;onData(c)}));
     render();
   }
 });

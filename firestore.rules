@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null && request.auth.token.email == 'infra@ing.com';
+    }
+    function viewer() {
+      return request.auth != null && request.auth.token.email == 'dr.mostafa@ing.com';
+    }
+    function treasurer() {
+      return request.auth != null && request.auth.token.email == 'infra.amira@ing.com';
+    }
+    match /{col}/{id} {
+      allow write: if admin() || (treasurer() && col in ['treasury', 'dues']);
+      allow read: if admin()
+        || (viewer() && col in ['expenses', 'revenues', 'clients', 'invoices'])
+        || (treasurer() && col in ['treasury', 'dues']);
+    }
+  }
+}
