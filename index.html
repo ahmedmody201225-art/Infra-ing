@@ -134,6 +134,7 @@ table{background:rgba(255,255,255,.72)}
 .inv{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:rgba(255,255,255,.7)}
 .ih{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.sbadge{background:var(--gold);color:#4a0f20;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ia{font-weight:800;color:var(--navy);margin-inline-start:auto}
+.kpis{margin-bottom:14px}
 .qchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .qc{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--navy);font-family:inherit}
 .qc.on{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -268,9 +269,22 @@ SCHEMA.invoices={title:'فاتورة',sheet:'متابعة الفواتير',colo
   {k:'amount',l:'المبلغ',t:'money',req:1},
   {k:'stage',l:'المرحلة الحالية',t:'stagesel'},
   {k:'note',l:'ملاحظات',t:'text'}]};
+SCHEMA.treasury={title:'حركة خزنة',sheet:'الخزنة',color:'var(--navy)',fields:[
+  {k:'date',l:'التاريخ',t:'date',req:1},
+  {k:'kind',l:'النوع',t:'choice',opts:[['in','وارد للخزنة (+)'],['out','منصرف من الخزنة (−)']],req:1},
+  {k:'amount',l:'المبلغ',t:'money',req:1},
+  {k:'desc',l:'البيان',t:'text',req:1},
+  {k:'party',l:'الطرف (اختياري)',t:'text',list:'dl_party'}]};
+SCHEMA.dues={title:'مستحق',sheet:'المستحقات',color:'var(--navy)',fields:[
+  {k:'party',l:'الطرف (اسم الشركة / الشخص)',t:'text',req:1,list:'dl_party'},
+  {k:'dir',l:'النوع',t:'choice',opts:[['in','مستحق لنا (هنقبضه)'],['out','مستحق علينا (هندفعه)']],req:1},
+  {k:'amount',l:'المبلغ',t:'money',req:1},
+  {k:'date',l:'تاريخ التسجيل',t:'date',req:1},
+  {k:'due',l:'تاريخ الاستحقاق',t:'date'},
+  {k:'desc',l:'البيان',t:'text'}]};
 const COLNAMES=['expenses','revenues','clients'];
-const ICONS={entry:'✍️',expenses:'💸',revenues:'💰',clients:'👥',dash:'📊',track:'🧾',fin:'📒',settings:'⚙️'};
-const VIEWS=[['entry','إدخال'],['expenses','المصروفات'],['revenues','الإيرادات'],['clients','العملاء'],['track','متابعة الفواتير'],['dash','الداشبورد'],['fin','القوائم والدفاتر'],['settings','الإعدادات']];
+const ICONS={entry:'✍️',expenses:'💸',revenues:'💰',clients:'👥',dash:'📊',track:'🧾',safe:'🏦',fin:'📒',settings:'⚙️'};
+const VIEWS=[['entry','إدخال'],['expenses','المصروفات'],['revenues','الإيرادات'],['clients','العملاء'],['track','متابعة الفواتير'],['safe','الخزنة'],['dash','الداشبورد'],['fin','القوائم والدفاتر'],['settings','الإعدادات']];
 
 /* ============================ أدوات ============================ */
 const $=(s,r=document)=>r.querySelector(s);
@@ -345,7 +359,7 @@ if(!FB){
 }
 
 /* ============================ الحالة ============================ */
-const data={expenses:[],revenues:[],clients:[],invoices:[]};
+const data={expenses:[],revenues:[],clients:[],invoices:[],treasury:[],dues:[]};
 const VIEWER_EMAILS=['dr.mostafa@ing.com'];
 let viewer=false;
 const viewOk=v=>!viewer||v==='dash'||v==='track';
@@ -375,6 +389,7 @@ function buildForm(col,vals,{onSubmit,submitLabel,onCancel,idp}){
     let inp;
     if(fl.t==='select')inp='<select id="'+idp+fl.k+'"><option value="">— اختار —</option>'+allCategories().map(c=>'<option'+(vals[fl.k]===c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>';
     else if(fl.t==='file'){const cur=vals[fl.k];inp='<input id="'+idp+fl.k+'" type="file" accept="application/pdf,image/*">'+(cur&&cur.fid?'<div class="muted" style="margin-top:4px">الملف الحالي: <b>'+esc(cur.name)+'</b> — <label style="font-weight:400"><input type="checkbox" data-rmf="'+fl.k+'" style="width:auto;min-height:0"> إزالة</label> (أو اختار ملف جديد يستبدله)</div>':'')}
+    else if(fl.t==='choice')inp='<select id="'+idp+fl.k+'">'+fl.opts.map(([v,l])=>'<option value="'+v+'"'+((vals[fl.k]||fl.opts[0][0])===v?' selected':'')+'>'+l+'</option>').join('')+'</select>';
     else if(fl.t==='month')inp='<input id="'+idp+fl.k+'" type="month" value="'+esc(vals[fl.k]||'')+'">';
     else if(fl.t==='stagesel')inp='<select id="'+idp+fl.k+'">'+STAGES.map((l,i)=>'<option value="'+(i+1)+'"'+((vals[fl.k]||1)===i+1?' selected':'')+'>'+(i+1)+'. '+l+'</option>').join('')+'</select>';
     else if(fl.t==='date')inp='<input id="'+idp+fl.k+'" type="date" value="'+esc(vals[fl.k]||'')+'">';
@@ -764,6 +779,70 @@ function trackBody(){
   g('[data-ir]',async b=>{if(!confirm('تمسح الفاتورة دي من المتابعة نهائياً؟'))return;try{await store.remove('invoices',b.dataset.ir);toast('اتمسحت')}catch(e){toast('ماتمسحتش: '+(e.code||e.message))}});
 }
 
+/* ============================ الخزنة + ركن المستحقات ============================ */
+const sf={tab:'cash',month:'',q:'',dir:'',st:''};
+function renderSafe(){
+  $('#view').innerHTML='<div class="tools noprint"><h2 style="margin:0">الخزنة</h2><span style="margin-inline-start:auto"></span><button class="btn sm" style="background:var(--gold);color:#4a0f20" id="sprt">🖨️ طباعة</button></div>'+
+   '<div class="seg4 noprint" id="stabs">'+[['cash','🏦 حركة الخزنة'],['dues','📌 ركن المستحقات']].map(([k,l])=>'<button data-k="'+k+'" class="'+(sf.tab===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+   '<div id="sform" class="card noprint" style="margin-bottom:14px"></div><div id="sprint"></div><div id="sbody"></div>';
+  $('#sprt').onclick=()=>{$('#sprint').innerHTML=PHEADER(sf.tab==='cash'?'حركة الخزنة':'ركن المستحقات').replace(' — '+perLabel(),'');window.print()};
+  $('#stabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{sf.tab=b.dataset.k;sf.q='';sf.dir='';sf.st='';$('#stabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));mountSafeForm();safeBody()});
+  mountSafeForm();safeBody();
+}
+function mountSafeForm(){
+  const box=$('#sform');if(!box)return;
+  const col=sf.tab==='cash'?'treasury':'dues';
+  box.innerHTML='<h3>'+(sf.tab==='cash'?'إضافة حركة للخزنة':'إضافة مستحق جديد')+'</h3>';
+  const init=sf.tab==='cash'?{date:today(),kind:'in'}:{date:today(),dir:'in'};
+  box.appendChild(buildForm(col,init,{idp:'s_',submitLabel:'إضافة',onSubmit:async v=>{await store.add(col,{...v,t:Date.now()});toast('اتحفظت ✓');mountSafeForm()}}));
+}
+const safeBal=()=>data.treasury.reduce((s,x)=>s+(x.kind==='in'?1:-1)*(Number(x.amount)||0),0);
+const dueRem=x=>Math.max(0,(Number(x.amount)||0)-(Number(x.paid)||0));
+const dueLate=x=>dueRem(x)>0.004&&x.due&&x.due<today();
+async function payDue(id){
+  const x=data.dues.find(r=>r.id===id);if(!x)return;
+  const rem=dueRem(x);const a=parseMoney(prompt('مبلغ السداد (المتبقي '+fmt(rem)+')',String(rem))||'');
+  if(!(a>0))return; if(a>rem+0.004){toast('المبلغ أكبر من المتبقي');return}
+  const paid=Math.round(((Number(x.paid)||0)+a)*100)/100;
+  try{
+    await store.update('dues',id,{paid,lastPay:today()});
+    if(confirm('تسجّل الحركة في الخزنة؟ ('+(x.dir==='in'?'وارد ':'منصرف ')+fmt(a)+')'))await store.add('treasury',{date:today(),kind:x.dir==='in'?'in':'out',amount:a,desc:'سداد مستحق: '+(x.desc||x.party||''),party:x.party||'',dueId:id,t:Date.now()});
+    toast('اتسجّل ✓');
+  }catch(e){toast('ماتحفظش: '+(e.code||e.message))}
+}
+function safeBody(){
+  const box=$('#sbody');if(!box)return;
+  if(sf.tab==='cash')cashBody(box);else duesBody(box);
+  box.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>editRow(b.dataset.c,b.dataset.ed));
+  box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>delRow(b.dataset.c,b.dataset.rm));
+  box.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>payDue(b.dataset.pay));
+  box.querySelectorAll('[data-sq]').forEach(i=>i.oninput=e=>{sf.q=e.target.value;safeBody();const n=$('[data-sq]');if(n){n.focus();n.setSelectionRange(99,99)}});
+  box.querySelectorAll('[data-sf]').forEach(s=>s.onchange=e=>{sf[s.dataset.sf]=e.target.value;safeBody()});
+}
+function cashBody(box){
+  const all=[...data.treasury].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.t||0)-(b.t||0));
+  let run=0;all.forEach(x=>{run+=(x.kind==='in'?1:-1)*(Number(x.amount)||0);x._bal=run});
+  const months=[...new Set(all.map(x=>(x.date||'').slice(0,7)))].sort().reverse();
+  const q=sf.q.trim().toLowerCase();
+  const rows=all.filter(x=>(!sf.month||(x.date||'').startsWith(sf.month))&&(!q||[x.desc,x.party].some(v=>String(v||'').toLowerCase().includes(q)))).reverse();
+  const tin=sum(all.filter(x=>x.kind==='in')),tout=sum(all.filter(x=>x.kind!=='in'));
+  const dl=data.dues.filter(x=>x.dir==='in').reduce((s,x)=>s+dueRem(x),0),dm=data.dues.filter(x=>x.dir!=='in').reduce((s,x)=>s+dueRem(x),0);
+  box.innerHTML='<div class="kpis"><div class="kpi n"><div class="l">رصيد الخزنة الحالي</div><div class="v" style="color:'+(safeBal()<0?'var(--red)':'var(--green)')+'">'+fmt(safeBal())+'</div></div><div class="kpi g"><div class="l">إجمالي الوارد</div><div class="v">'+fmt(tin)+'</div></div><div class="kpi r"><div class="l">إجمالي المنصرف</div><div class="v">'+fmt(tout)+'</div></div><div class="kpi p"><div class="l">مستحقات متبقية (لنا / علينا)</div><div class="v" style="font-size:16px">'+fmt(dl)+' / '+fmt(dm)+'</div></div></div>'+
+   '<div class="tools noprint"><input class="grow" data-sq placeholder="بحث بالبيان أو الطرف..." value="'+esc(sf.q)+'"><select data-sf="month"><option value="">كل الشهور</option>'+months.map(m=>'<option'+(sf.month===m?' selected':'')+'>'+m+'</option>').join('')+'</select></div>'+
+   '<div class="card"><div class="tw"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>الطرف</th><th class="num">وارد</th><th class="num">منصرف</th><th class="num">الرصيد</th><th class="noprint"></th></tr></thead><tbody>'+
+   (rows.length?rows.map(x=>'<tr><td style="white-space:nowrap">'+esc(x.date)+'</td><td>'+esc(x.desc||'')+'</td><td>'+esc(x.party||'')+'</td><td class="num">'+(x.kind==='in'?fmt(x.amount):'')+'</td><td class="num">'+(x.kind!=='in'?fmt(x.amount):'')+'</td><td class="num"><b>'+fmt(x._bal)+'</b></td><td class="act noprint"><button class="ib" data-c="treasury" data-ed="'+x.id+'">✏️</button><button class="ib" data-c="treasury" data-rm="'+x.id+'">🗑</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">مفيش حركات — ابدأ برصيد افتتاحي كحركة «وارد»</td></tr>')+'</tbody></table></div></div>';
+}
+function duesBody(box){
+  const q=sf.q.trim().toLowerCase();
+  let rows=data.dues.filter(x=>(!sf.dir||x.dir===sf.dir)&&(!q||[x.party,x.desc].some(v=>String(v||'').toLowerCase().includes(q)))&&(!sf.st||(sf.st==='open'?dueRem(x)>0.004:sf.st==='late'?dueLate(x):dueRem(x)<=0.004)));
+  rows.sort((a,b)=>((dueRem(a)<=0.004)-(dueRem(b)<=0.004))||(a.due||'9999').localeCompare(b.due||'9999'));
+  const L=data.dues.filter(x=>x.dir==='in').reduce((s,x)=>s+dueRem(x),0),M=data.dues.filter(x=>x.dir!=='in').reduce((s,x)=>s+dueRem(x),0),late=data.dues.filter(dueLate).length;
+  box.innerHTML='<div class="kpis"><div class="kpi g"><div class="l">مستحق لنا (متبقي)</div><div class="v">'+fmt(L)+'</div></div><div class="kpi r"><div class="l">مستحق علينا (متبقي)</div><div class="v">'+fmt(M)+'</div></div><div class="kpi n"><div class="l">الصافي (لنا − علينا)</div><div class="v" style="color:'+(L-M<0?'var(--red)':'var(--green)')+'">'+fmt(L-M)+'</div></div><div class="kpi p"><div class="l">متأخرة عن ميعادها</div><div class="v">'+late+'</div></div></div>'+
+   '<div class="tools noprint"><input class="grow" data-sq placeholder="بحث بالطرف أو البيان..." value="'+esc(sf.q)+'"><select data-sf="dir"><option value="">لنا وعلينا</option><option value="in"'+(sf.dir==='in'?' selected':'')+'>مستحق لنا</option><option value="out"'+(sf.dir==='out'?' selected':'')+'>مستحق علينا</option></select><select data-sf="st"><option value="">كل الحالات</option><option value="open"'+(sf.st==='open'?' selected':'')+'>غير مسدد</option><option value="late"'+(sf.st==='late'?' selected':'')+'>متأخر</option><option value="done"'+(sf.st==='done'?' selected':'')+'>مسدد</option></select></div>'+
+   '<div class="card"><div class="tw"><table><thead><tr><th>الطرف</th><th>البيان</th><th>النوع</th><th>الاستحقاق</th><th class="num">المبلغ</th><th class="num">المسدد</th><th class="num">المتبقي</th><th class="noprint"></th></tr></thead><tbody>'+
+   (rows.length?rows.map(x=>{const r=dueRem(x),late=dueLate(x);return '<tr'+(late?' style="background:rgba(192,57,43,.08)"':'')+'><td><b>'+esc(x.party||'')+'</b></td><td>'+esc(x.desc||'')+'</td><td><span class="ptag">'+(x.dir==='in'?'لنا':'علينا')+'</span></td><td style="white-space:nowrap">'+esc(x.due||'—')+(late?' <b style="color:var(--red)">⚠ متأخر</b>':'')+'</td><td class="num">'+fmt(x.amount)+'</td><td class="num">'+fmt(x.paid||0)+'</td><td class="num"><b>'+(r<=0.004?'✔ مسدد':fmt(r))+'</b></td><td class="act noprint">'+(r>0.004?'<button class="btn sm" style="background:var(--green)" data-pay="'+x.id+'">💵 سداد</button> ':'')+'<button class="ib" data-c="dues" data-ed="'+x.id+'">✏️</button><button class="ib" data-c="dues" data-rm="'+x.id+'">🗑</button></td></tr>'}).join('')+'<tr class="grp"><td colspan="4">الإجمالي ('+rows.length+')</td><td class="num">'+fmt(sum(rows))+'</td><td class="num">'+fmt(rows.reduce((s,x)=>s+(Number(x.paid)||0),0))+'</td><td class="num">'+fmt(rows.reduce((s,x)=>s+dueRem(x),0))+'</td><td class="noprint"></td></tr>':'<tr><td colspan="8" class="empty">مفيش مستحقات</td></tr>')+'</tbody></table></div></div>';
+}
+
 /* ============================ الإعدادات ============================ */
 function renderSettings(){
   const counts=COLNAMES.map(c=>SCHEMA[c].sheet+': '+data[c].length).join(' — ');
@@ -809,6 +888,7 @@ function render(){
   else if(COLNAMES.includes(view)){ui.limit=200;renderTable(view)}
   else if(view==='dash')renderDash();
   else if(view==='track')renderTrack();
+  else if(view==='safe')renderSafe();
   else if(view==='fin')renderFin();
   else renderSettings();
   refreshLists();
@@ -816,6 +896,7 @@ function render(){
 }
 function onData(c){
   if(c==='invoices'){if(view==='track')trackBody();return}
+  if(c==='treasury'||c==='dues'){if(view==='safe')safeBody();return}
   refreshLists();
   if(view==='entry'){renderEntryKpi();renderRecent();const cs=$('#f_category');if(cs&&cs.options.length-1!==allCategories().length){const cur=cs.value;mountEntryForm();const n=$('#f_category');if(n)n.value=cur}}
   else if(view===c)tableBody(c);
@@ -841,7 +922,7 @@ store.onAuth(u=>{
   $('#logout').classList.toggle('hidden',!(u&&FB));
   if(u&&!started){
     started=true;
-    [...COLNAMES,'invoices'].forEach(c=>store.subscribe(c,rows=>{data[c]=rows;onData(c)}));
+    [...COLNAMES,'invoices','treasury','dues'].filter(c=>!viewer||(c!=='treasury'&&c!=='dues')).forEach(c=>store.subscribe(c,rows=>{data[c]=rows;onData(c)}));
     render();
   }
 });
