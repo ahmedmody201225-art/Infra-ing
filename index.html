@@ -158,6 +158,105 @@ table{background:rgba(255,255,255,.72)}
 .seg4{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .seg4 button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;color:var(--mute)}
 .seg4 button.on{background:var(--navy);color:var(--gold);border-color:var(--gold)}
+
+/* =============== الاستايل الجديد: كروت مدورة + أقراص + شريط أيقونات =============== */
+@media screen{
+:root{--wine-d:#5A1229;--t-gold:#F8EBCB;--shadow:0 10px 30px -18px rgba(90,18,41,.38)}
+body{background:
+  radial-gradient(900px 520px at 100% -8%,#f3dfe6 0,transparent 60%),
+  radial-gradient(800px 520px at -8% 108%,#f6e8c6 0,transparent 55%),
+  linear-gradient(180deg,#fcf8f3,#f8efe8);background-attachment:fixed}
+.app{padding:16px;gap:16px}
+/* الشريط الجانبي = شريط أيقونات */
+#side{width:76px;height:calc(100vh - 32px);top:16px;border-radius:999px;border:0;background:linear-gradient(180deg,#5A1229,#7B1E3A);box-shadow:0 18px 40px -16px rgba(90,18,41,.6);align-items:center;overflow:hidden}
+#side .brand{display:none}
+#side nav{padding:16px 0;gap:6px;align-items:center;width:100%}
+#side nav button{width:46px;height:46px;padding:0;border-radius:50%;justify-content:center;font-size:20px;border:0}
+#side nav button span{display:none}
+#side nav button:hover{background:rgba(201,162,75,.22)}
+#side nav button.on{background:var(--gold);box-shadow:0 8px 16px -8px rgba(0,0,0,.5)}
+#side .who{padding:10px 6px 16px;align-items:center;gap:6px;border-top:1px solid rgba(201,162,75,.3);width:100%}
+#side .who #who{display:none}
+#side .who .badge{font-size:9.5px;padding:2px 7px}
+#side .who .linkbtn{font-size:11px;padding:3px 8px;border-radius:99px}
+.content{min-width:0}
+/* الشريط العلوي */
+.topbar{margin:0 0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);box-shadow:var(--shadow);top:16px;padding:8px 14px 8px 22px;gap:14px}
+.topbar img{height:50px;border-radius:12px}
+.topbar .ttl{font-size:16px;white-space:nowrap}
+nav.pills{margin-inline:auto;display:flex;flex-direction:row;flex:0 1 auto;gap:4px;background:#f6ede6;border-radius:999px;padding:4px;overflow:visible}
+nav.pills button{display:block;border:0;border-inline-start:0;background:transparent;border-radius:999px;padding:9px 18px;font-weight:700;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap;text-align:center}
+nav.pills button:hover{background:rgba(123,30,58,.08);color:var(--navy)}
+nav.pills button.on{background:var(--navy);color:#fff;box-shadow:0 6px 14px -6px var(--navy)}
+.topbar .clk{margin-inline-start:0}
+.topbar .whot{font-size:10.5px;color:var(--mute);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding-top:6px}
+h2{font-size:30px;font-weight:800;color:var(--wine-d);letter-spacing:-.3px}
+h3{font-weight:700}
+/* الكروت */
+.card{border:0;border-radius:28px;padding:22px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);box-shadow:var(--shadow),inset 0 0 0 1px rgba(255,255,255,.7)}
+.kpi{border:0;border-radius:26px;padding:18px 20px;background:rgba(255,255,255,.85);box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
+.kpi:hover{transform:translateY(-5px);box-shadow:0 18px 36px -18px rgba(90,18,41,.5)}
+.kpi .l{font-size:13px}
+.kpi .v{font-size:30px;line-height:1.15;margin-top:6px}
+.kpis{gap:16px}
+.kpi.n{background:linear-gradient(160deg,var(--navy),var(--wine-d));position:relative;overflow:hidden}
+.kpi.n::after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;inset-inline-start:-55px;bottom:-75px;background:radial-gradient(circle,rgba(201,162,75,.55),transparent 65%);pointer-events:none}
+.kpi.n .l{color:var(--gold)}
+.kpi.n .v{color:#fff!important;position:relative;z-index:1}
+#dk .kpi.n{order:-1}
+/* الأزرار والحقول */
+.btn{border-radius:999px;padding:12px 24px}
+.btn.sm{border-radius:999px}
+.btn.ghost{border:0;background:rgba(255,255,255,.9);box-shadow:0 4px 14px -8px rgba(90,18,41,.45)}
+.seg{gap:12px}
+.seg button{border:0;border-radius:24px;background:rgba(255,255,255,.85);box-shadow:var(--shadow);padding:16px 8px}
+.seg4 button{border:0;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:0 4px 14px -8px rgba(90,18,41,.45)}
+.f input,.f select{border-radius:16px;border-color:#eadfd3}
+.tools input,.tools select{border:0;border-radius:999px;padding:8px 16px;box-shadow:0 4px 14px -8px rgba(90,18,41,.45)}
+.qc,.chip2{border:0;box-shadow:0 3px 10px -6px rgba(90,18,41,.5)}
+.chip2{border-radius:14px}
+/* الجداول */
+.tw{border:0;border-radius:24px;box-shadow:var(--shadow);background:rgba(255,255,255,.7)}
+th:first-child{border-top-right-radius:0}
+th{background:var(--navy)}
+tr:hover td{background:#fbf3ee}
+tr.grp td{background:var(--navy-t)}
+.stg-sum div{border:0;border-radius:20px;box-shadow:0 4px 14px -8px rgba(90,18,41,.45)}
+.stg-sum div.has{box-shadow:0 0 0 2px var(--gold),0 6px 16px -8px rgba(90,18,41,.5)}
+.inv{border:0;border-radius:22px;background:rgba(255,255,255,.88);box-shadow:0 6px 18px -12px rgba(90,18,41,.5)}
+.party{border-top:0;border-radius:30px;position:relative}
+.party::before{content:"";position:absolute;inset-inline:26px;top:0;height:4px;border-radius:0 0 6px 6px;background:var(--gold)}
+.ptot{border-radius:20px;background:linear-gradient(160deg,var(--navy),var(--wine-d))}
+.proj{border-inline-start-color:var(--t-gold)}
+.status{border-radius:16px}
+.note{border-radius:18px}
+.modal .box{border-radius:30px;box-shadow:0 30px 70px -20px rgba(0,0,0,.5)}
+#toast{border-radius:999px;background:rgba(31,20,24,.94)}
+.chip{padding:4px 12px}
+#login{background:radial-gradient(800px 500px at 100% 0,#9a2a4c 0,transparent 60%),linear-gradient(160deg,#5A1229,#7B1E3A)}
+#login .box{border-radius:32px;box-shadow:0 30px 70px -20px rgba(0,0,0,.55)}
+@media(max-width:1380px){.topbar .ttl{display:none}}
+@media(max-width:1100px){nav.pills button{padding:8px 12px;font-size:13px}.topbar .whot{display:none}}
+@media(max-width:900px){
+  .app{padding:0;gap:0}
+  #side{width:250px;height:100vh;top:0;border-radius:28px 0 0 28px;align-items:stretch}
+  #side .brand{display:block}
+  #side nav{align-items:stretch;padding:14px 10px}
+  #side nav button{width:auto;height:auto;padding:12px 14px;border-radius:14px;justify-content:flex-start;font-size:15px}
+  #side nav button span{display:inline}
+  #side .who{align-items:flex-start}#side .who #who{display:block}
+  #side .who .badge{font-size:11px}
+  nav.pills{display:none}
+  .topbar{margin:8px 10px;border-radius:24px;padding:6px 12px;top:54px}
+  .mtop{border-bottom:0;border-radius:0 0 22px 22px}
+  h2{font-size:24px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .kpi{padding:14px;border-radius:22px;min-width:0}
+  .kpi .v{font-size:clamp(16px,4.6vw,25px);overflow-wrap:anywhere}
+  .card{padding:16px;border-radius:24px}
+}
+}
 @media print{
  .scr,#toast{display:none!important}
  .pblock{display:block!important}
@@ -217,7 +316,7 @@ window.FIREBASE_CONFIG = {
 <div id="bd"></div>
 <div class="content">
   <div class="mtop"><button id="burger" aria-label="القائمة">☰</button>INFRA</div>
-  <div class="topbar"><img id="tlogo" alt="INFRA"><div class="ttl">Infra Engineering Office</div><div class="clk"><b id="clkT"></b><span id="clkD"></span></div></div>
+  <div class="topbar"><img id="tlogo" alt="INFRA"><div class="ttl">Infra Engineering Office</div><nav id="pnav" class="pills"></nav><div class="clk"><b id="clkT"></b><span id="clkD"></span><span id="whoT" class="whot"></span></div></div>
   <main id="view"></main>
 </div>
 </div>
@@ -878,7 +977,10 @@ function renderSettings(){
 /* ============================ التنقل والتشغيل ============================ */
 function go(v){view=v;location.hash=v;render()}
 function renderNav(){
-  $('#nav').innerHTML=VIEWS.filter(v=>viewOk(v[0])).map(([k,l])=>'<button data-v="'+k+'" class="'+(k===view?'on':'')+'">'+(ICONS[k]||'')+'<span>'+l+'</span></button>').join('');
+  $('#nav').innerHTML=VIEWS.filter(v=>viewOk(v[0])).map(([k,l])=>'<button data-v="'+k+'" title="'+l+'" class="'+(k===view?'on':'')+'">'+(ICONS[k]||'')+'<span>'+l+'</span></button>').join('');
+  const PILLS=['dash','revenues','expenses','track','safe'];
+  $('#pnav').innerHTML=VIEWS.filter(v=>PILLS.includes(v[0])&&viewOk(v[0])).sort((a,b)=>PILLS.indexOf(a[0])-PILLS.indexOf(b[0])).map(([k,l])=>'<button data-v="'+k+'" class="'+(k===view?'on':'')+'">'+l+'</button>').join('');
+  $('#pnav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.v));
   $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{document.body.classList.remove('open');go(b.dataset.v)});
   $('#burger').onclick=()=>document.body.classList.toggle('open');$('#bd').onclick=()=>document.body.classList.remove('open');
 }
@@ -921,6 +1023,7 @@ store.onAuth(u=>{
   document.body.classList.toggle('viewer',viewer);
   $('#login').classList.toggle('hidden',!!u);
   $('#who').textContent=u?u.email+(viewer?' (عرض فقط)':treasurer?' (الخزنة فقط)':''):'';
+  $('#whoT').textContent=$('#who').textContent;
   $('#logout').classList.toggle('hidden',!(u&&FB));
   if(u&&!started){
     started=true;
