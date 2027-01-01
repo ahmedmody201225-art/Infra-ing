@@ -580,6 +580,27 @@ th{font-size:13.5px;padding:13px 14px}td{font-size:14.5px;padding:12px 14px}
 @media screen{.sigc{display:none}}
 </style>
 
+<style id="v5">
+@media screen{
+html{scroll-behavior:smooth}
+.kpi.o{background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 20%,var(--glass)),var(--glass) 70%)}
+.kpi.o .v{color:var(--gold-d)}
+.sr{opacity:0;transform:translateY(42px) scale(.97);filter:blur(5px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1),filter .7s}
+.sr.in{opacity:1;transform:none;filter:none}
+#sprog{position:fixed;top:0;inset-inline:0;height:4px;z-index:210;pointer-events:none;transform-origin:right;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),var(--navy));box-shadow:0 0 12px var(--gold);transition:transform .12s linear}
+#totop{position:fixed;bottom:22px;inset-inline-start:22px;z-index:90;width:50px;height:50px;border-radius:50%;border:1px solid var(--glb);background:var(--tbg);backdrop-filter:blur(16px) saturate(170%);color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 14px 28px -14px rgba(90,18,41,.6);opacity:0;transform:translateY(20px) scale(.8);pointer-events:none;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#totop.show{opacity:1;transform:none;pointer-events:auto}
+#totop:hover{transform:translateY(-4px)}
+html[data-theme^="night"] #totop{color:var(--hd)}
+#totop svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#bgfx{transform:translateY(calc(var(--sy,0px)*-1));transition:transform .2s linear}
+.card{transition:box-shadow .4s,transform .4s cubic-bezier(.2,.8,.2,1)}
+tbody tr{transition:background .2s}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sr{opacity:1;transform:none;filter:none;transition:none}#bgfx{transform:none}}
+@media print{#sprog,#totop{display:none!important}.sr{opacity:1!important;transform:none!important;filter:none!important}}
+</style>
+
 </head>
 <body>
 
@@ -667,6 +688,23 @@ const TABLE_COLS={
  expenses:[['date','التاريخ'],['category','التصنيف'],['desc','البيان'],['amount','المبلغ',1],['note','ملاحظات']],
  revenues:[['date','التاريخ'],['party','الجهة'],['project','المشروع'],['amount','المبلغ',1],['cheque','شيك/تحويل'],['invoice','الفاتورة'],['bank','الإيداع'],['chkF','📎 الشيك',0,1],['invF','📎 الفاتورة',0,1]],
  clients:[['date','التاريخ'],['name','العميل'],['project','المشروع'],['amount','المبلغ',1],['note','ملاحظات']]};
+SCHEMA.taxpay={title:'دفعة ضريبة',sheet:'مدفوعات الضرائب',color:'var(--gold-d)',fields:[
+  {k:'date',l:'تاريخ السداد',t:'date',req:1},
+  {k:'ttype',l:'نوع الضريبة',t:'text',req:1,list:'dl_taxtype'},
+  {k:'period',l:'عن فترة (شهر)',t:'month'},
+  {k:'amount',l:'المبلغ',t:'money',req:1},
+  {k:'ref',l:'رقم الإيصال / القسيمة',t:'text'},
+  {k:'note',l:'ملاحظات',t:'text'},
+  {k:'recF',l:'إيصال السداد (PDF أو صورة)',t:'file'}]};
+SCHEMA.einv={title:'فاتورة إلكترونية',sheet:'الفواتير الإلكترونية',color:'var(--navy)',fields:[
+  {k:'date',l:'تاريخ الفاتورة',t:'date',req:1},
+  {k:'dir',l:'النوع',t:'choice',opts:[['out','صادرة (مبيعات)'],['in','واردة (مشتريات)']],req:1},
+  {k:'no',l:'رقم الفاتورة الإلكترونية',t:'text',req:1},
+  {k:'party',l:'الجهة / العميل',t:'text',req:1,list:'dl_party'},
+  {k:'project',l:'المشروع',t:'text',list:'dl_proj'},
+  {k:'amount',l:'إجمالي الفاتورة',t:'money',req:1},
+  {k:'note',l:'ملاحظات',t:'text'},
+  {k:'efF',l:'ملف الفاتورة (PDF أو صورة)',t:'file'}]};
 SCHEMA.invoices={title:'فاتورة',sheet:'متابعة الفواتير',color:'var(--navy)',fields:[
   {k:'party',l:'الجهة / الشركة',t:'text',list:'dl_party'},
   {k:'project',l:'المشروع',t:'text',req:1,list:'dl_proj'},
@@ -691,9 +729,9 @@ SCHEMA.dues={title:'مستحق',sheet:'المستحقات',color:'var(--navy)',f
   {k:'desc',l:'البيان',t:'text'}]};
 const COLNAMES=['expenses','revenues','clients'];
 const ICONS={entry:'✍️',expenses:'💸',revenues:'💰',clients:'👥',dash:'📊',track:'🧾',safe:'🏦',fin:'📒',settings:'⚙️'};
-const SVGI={entry:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/>',dash:'<rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/>',revenues:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',expenses:'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',clients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.9.8 3 2.8 3 5.6"/>',pay:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>',track:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',safe:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V10M12 14v1.5M8.5 12H10M14 12h1.5"/>',fin:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+const SVGI={entry:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8v8M8 12h8"/>',dash:'<rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/>',revenues:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',expenses:'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',clients:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.9.8 3 2.8 3 5.6"/>',pay:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>',tax:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 17l5-6M10.5 11.5h.01M14.5 16.5h.01"/>',track:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',safe:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V10M12 14v1.5M8.5 12H10M14 12h1.5"/>',fin:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
 const svgI=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(SVGI[k]||'')+'</svg>';
-const VIEWS=[['entry','التسجيل'],['expenses','المصروفات'],['revenues','الإيرادات'],['clients','العملاء'],['pay','المرتبات'],['track','متابعة الفواتير'],['safe','الخزنة'],['dash','الداشبورد'],['fin','القوائم والدفاتر'],['settings','الإعدادات']];
+const VIEWS=[['entry','التسجيل'],['expenses','المصروفات'],['revenues','الإيرادات'],['clients','العملاء'],['pay','المرتبات'],['tax','الضرائب'],['track','متابعة الفواتير'],['safe','الخزنة'],['dash','الداشبورد'],['fin','القوائم والدفاتر'],['settings','الإعدادات']];
 
 /* ============================ أدوات ============================ */
 const $=(s,r=document)=>r.querySelector(s);
@@ -768,7 +806,7 @@ if(!FB){
 }
 
 /* ============================ الحالة ============================ */
-const data={expenses:[],revenues:[],clients:[],invoices:[],treasury:[],dues:[],payroll:[]};
+const data={expenses:[],revenues:[],clients:[],invoices:[],treasury:[],dues:[],payroll:[],taxpay:[],einv:[]};
 const VIEWER_EMAILS=['dr.mostafa@ing.com'];
 const TREASURER_EMAILS=['infra.amira@ing.com'];
 let viewer=false,treasurer=false;
@@ -785,6 +823,7 @@ function refreshLists(){
   fillDL('dl_proj',uniqByFreq([...data.revenues.map(x=>x.project),...data.clients.map(x=>x.project)]));
   fillDL('dl_bank',uniqByFreq(data.revenues.map(x=>x.bank)));
   fillDL('dl_client',uniqByFreq(data.clients.map(x=>x.name)));
+  fillDL('dl_taxtype',TAX_TYPES);
   fillDL('dl_emp',uniqByFreq(data.payroll.map(x=>x.name)));
   refreshDesc($('#f_category')?.value);
 }
@@ -846,6 +885,7 @@ function buildForm(col,vals,{onSubmit,submitLabel,onCancel,idp}){
 
 /* ============================ صفحة الإدخال ============================ */
 const lastKeep={};
+const TAX_TYPES=['ضريبة القيمة المضافة','خصم وإضافة (5%)','ضريبة كسب العمل (مرتبات)','ضريبة دخل / أرباح','تأمينات اجتماعية','ضريبة الدمغة','ضريبة عقارية','أخرى'];
 let pendingEntry=null,eo=null;
 const ENTRY_CARDS=[
  {c:'expenses',t:'مصروفات',s:'تسجيل مصروف جديد',ic:'expenses',col:'var(--red)'},
@@ -946,6 +986,81 @@ async function closeEntry(){
   done();
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&eo)closeEntry()});
+
+
+/* ============================ الضرائب والفواتير الإلكترونية ============================ */
+const tx={tab:'pay',q:'',month:''};
+function renderTax(){
+  $('#view').innerHTML='<div class="tools noprint"><h2 style="margin:0">الضرائب</h2><span style="margin-inline-start:auto"></span><button class="btn sm" style="background:var(--navy)" id="tadd">＋ إضافة</button></div>'+
+   '<div class="seg4 noprint"><button data-tt="pay">مدفوعات الضرائب</button><button data-tt="einv">الفواتير الإلكترونية</button></div>'+
+   '<div class="tools noprint"><input class="grow" id="tq" placeholder="بحث..." value="'+esc(tx.q)+'"><select id="tmo"></select><button class="btn sm ghost" id="tprt">🖨️ طباعة</button></div><div id="tprint"></div><div id="tbody"></div>';
+  document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{tx.tab=b.dataset.tt;tx.month='';renderTax()});
+  $('#tq').oninput=e=>{tx.q=e.target.value;taxBody()};
+  $('#tmo').onchange=e=>{tx.month=e.target.value;taxBody()};
+  $('#tadd').onclick=()=>taxModal();
+  $('#tprt').onclick=()=>{$('#tprint').innerHTML=PHEADER(tx.tab==='pay'?'مدفوعات الضرائب':'سجل الفواتير الإلكترونية').replace(' — '+perLabel(),'');window.print()};
+  taxBody();
+}
+const taxCol=()=>tx.tab==='pay'?'taxpay':'einv';
+function taxRows(){
+  const q=tx.q.trim().toLowerCase();
+  return sortRows(data[taxCol()]).filter(x=>(!tx.month||(x.date||'').startsWith(tx.month))&&(!q||Object.values(x).some(v=>typeof v!=='object'&&String(v).toLowerCase().includes(q))));
+}
+function taxBody(){
+  const box=$('#tbody');if(!box)return;
+  document.querySelectorAll('[data-tt]').forEach(b=>b.classList.toggle('on',b.dataset.tt===tx.tab));
+  const col=taxCol(),months=[...new Set(data[col].map(x=>(x.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  const sel=$('#tmo');if(sel){sel.innerHTML='<option value="">كل الشهور</option>'+months.map(m=>'<option'+(tx.month===m?' selected':'')+'>'+m+'</option>').join('')}
+  const rows=taxRows(),fileBtn=(x,k)=>{const m=x[k];return m&&m.fid?'<button class="ib" title="فتح '+esc(m.name)+'" data-fo="'+x.id+'|'+k+'">📄</button><button class="ib" title="طباعة" data-fp="'+x.id+'|'+k+'">🖨️</button>':'<span class="muted">—</span>'};
+  let h;
+  if(tx.tab==='pay'){
+    const byT={};rows.forEach(x=>{byT[x.ttype||'غير محدد']=(byT[x.ttype||'غير محدد']||0)+(+x.amount||0)});
+    h='<div class="kpis"><div class="kpi n"><div class="l">إجمالي الضرائب المدفوعة'+(tx.month?' — '+tx.month:'')+'</div><div class="v">'+fmt(sum(rows))+'</div></div><div class="kpi p"><div class="l">عدد الدفعات</div><div class="v">'+rows.length+'</div></div>'+
+      Object.entries(byT).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k,v])=>'<div class="kpi o"><div class="l">'+esc(k)+'</div><div class="v">'+fmt(v)+'</div></div>').join('')+'</div>'+
+      '<div class="card"><p class="muted noprint" style="margin:0 0 14px">كل دفعة تُسجَّل تلقائياً في المصروفات ضمن تصنيف «ضرايب» ليظهر أثرها في الداشبورد.</p><div class="tw"><table><thead><tr><th>التاريخ</th><th>نوع الضريبة</th><th>الفترة</th><th class="num">المبلغ</th><th>رقم الإيصال</th><th>ملاحظات</th><th class="noprint">📎 الإيصال</th><th class="noprint"></th></tr></thead><tbody>'+
+      (rows.length?rows.map(x=>'<tr><td>'+esc(x.date)+'</td><td><b>'+esc(x.ttype)+'</b></td><td>'+esc(x.period||'—')+'</td><td class="num">'+fmt(x.amount)+'</td><td>'+esc(x.ref||'')+'</td><td>'+esc(x.note||'')+'</td><td class="act noprint" style="text-align:center">'+fileBtn(x,'recF')+'</td><td class="act noprint"><button class="ib" title="تعديل" data-ted="'+x.id+'">✏️</button><button class="ib" title="حذف" data-trm="'+x.id+'">🗑</button></td></tr>').join('')+'<tr class="grp"><td colspan="3">الإجمالي</td><td class="num">'+fmt(sum(rows))+'</td><td colspan="4"></td></tr>':'<tr><td colspan="8" class="empty">لا توجد مدفوعات ضرائب مسجلة</td></tr>')+'</tbody></table></div></div>';
+  }else{
+    const o=rows.filter(x=>x.dir!=='in'),i=rows.filter(x=>x.dir==='in');
+    h='<div class="kpis"><div class="kpi g"><div class="l">فواتير صادرة ('+o.length+')</div><div class="v">'+fmt(sum(o))+'</div></div><div class="kpi r"><div class="l">فواتير واردة ('+i.length+')</div><div class="v">'+fmt(sum(i))+'</div></div><div class="kpi p"><div class="l">إجمالي الفواتير</div><div class="v">'+rows.length+'</div></div></div>'+
+      '<div class="card"><div class="tw"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>رقم الفاتورة</th><th>الجهة</th><th>المشروع</th><th class="num">الإجمالي</th><th class="noprint">📎 الملف</th><th class="noprint"></th></tr></thead><tbody>'+
+      (rows.length?rows.map(x=>'<tr><td>'+esc(x.date)+'</td><td><span class="ptag" style="background:'+(x.dir==='in'?'var(--red-t);color:var(--red)':'var(--green-t);color:var(--green)')+'">'+(x.dir==='in'?'واردة':'صادرة')+'</span></td><td><b>'+esc(x.no)+'</b></td><td>'+esc(x.party)+'</td><td>'+esc(x.project||'')+'</td><td class="num">'+fmt(x.amount)+'</td><td class="act noprint" style="text-align:center">'+fileBtn(x,'efF')+'</td><td class="act noprint"><button class="ib" title="تعديل" data-ted="'+x.id+'">✏️</button><button class="ib" title="حذف" data-trm="'+x.id+'">🗑</button></td></tr>').join(''):'<tr><td colspan="8" class="empty">لا توجد فواتير إلكترونية مسجلة — أضف أول فاتورة وارفع ملفها</td></tr>')+'</tbody></table></div></div>';
+  }
+  box.innerHTML=h;
+  box.querySelectorAll('[data-fo]').forEach(b=>b.onclick=()=>fileAct(col,b.dataset.fo,'open'));
+  box.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>fileAct(col,b.dataset.fp,'print'));
+  box.querySelectorAll('[data-ted]').forEach(b=>b.onclick=()=>taxModal(data[col].find(r=>r.id===b.dataset.ted)));
+  box.querySelectorAll('[data-trm]').forEach(b=>b.onclick=()=>taxDel(b.dataset.trm));
+}
+const taxExp=v=>({date:v.date,category:'ضرايب',desc:'سداد '+v.ttype+(v.period?' — '+v.period:''),amount:v.amount,note:'مدفوعات الضرائب'+(v.ref?' — '+v.ref:'')});
+function taxModal(x){
+  const col=taxCol(),sc=SCHEMA[col];
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="box"><h2>'+(x?'تعديل ':'إضافة ')+sc.title+'</h2></div>';
+  const f=buildForm(col,x||{date:today(),dir:'out'},{idp:'t_',submitLabel:x?'حفظ التعديل':'إضافة',onCancel:()=>m.remove(),onSubmit:async v=>{
+    if(x){
+      await store.update(col,x.id,v);
+      if(col==='taxpay'&&x.expId)await store.update('expenses',x.expId,taxExp(v)).catch(()=>{});
+      toast('تم حفظ التعديل ✓');
+    }else if(col==='taxpay'){
+      const expId=await store.add('expenses',{...taxExp(v),t:Date.now()});
+      await store.add('taxpay',{...v,expId,t:Date.now()});toast('تم تسجيل الدفعة والمصروف ✓');
+    }else{await store.add(col,{...v,t:Date.now()});toast('تمت الإضافة ✓')}
+    m.remove();
+  }});
+  m.firstChild.appendChild(f);
+  m.addEventListener('click',e=>{if(e.target===m)m.remove()});
+  document.body.appendChild(m);
+}
+async function taxDel(id){
+  const col=taxCol(),x=data[col].find(r=>r.id===id);if(!x)return;
+  if(!confirm('حذف هذا السجل؟'+(col==='taxpay'?'\nسيُحذف أيضاً المصروف المرتبط به.':'')))return;
+  try{
+    if(col==='taxpay'&&x.expId)await store.remove('expenses',x.expId).catch(()=>{});
+    await store.remove(col,id);
+    for(const k of ['recF','efF'])if(x[k]&&x[k].fid)store.delFile(x[k]).catch(()=>{});
+    toast('تم الحذف');
+  }catch(e){toast('تعذّر الحذف: '+(e.code||e.message))}
+}
 
 /* ============================ المرتبات ============================ */
 const monthLabel=m=>{if(!/^\d{4}-\d{2}$/.test(m||''))return m||'';const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'})};
@@ -1213,17 +1328,19 @@ function renderDash(){
   $('#pbtn').onclick=()=>printSec($('#psel').value);
   dashBody();
 }
+const sumCat=(E,m)=>sum(E.filter(x=>x.category==='مرتبات'&&(x.date||'').startsWith(m)));
 function dashBody(){
   if(!$('#dk'))return;
   const E=data.expenses.filter(inPer),R=data.revenues.filter(inPer),C=data.clients.filter(inPer);
   const te=sum(E),tc=sum(C),tr=sum(R),net=tr-te-tc;
-  $('#dk').innerHTML='<div class="kpi g"><div class="l">الإيرادات</div><div class="v">'+fmt(tr)+'</div></div><div class="kpi r"><div class="l">المصروفات</div><div class="v">'+fmt(te)+'</div></div><div class="kpi p"><div class="l">العملاء الخارجيين</div><div class="v">'+fmt(tc)+'</div></div><div class="kpi n"><div class="l">الصافي</div><div class="v" style="color:'+(net<0?'var(--red)':'var(--green)')+'">'+fmt(net)+'</div></div>';
+  const sal=sum(E.filter(x=>x.category==='مرتبات')),pend=data.payroll.filter(x=>!x.paid&&(!ui.period||(x.month||'').startsWith(ui.period))).reduce((a,x)=>a+(+x.net||0),0);
+  $('#dk').innerHTML='<div class="kpi g"><div class="l">الإيرادات</div><div class="v">'+fmt(tr)+'</div></div><div class="kpi r"><div class="l">المصروفات</div><div class="v">'+fmt(te)+'</div></div><div class="kpi p"><div class="l">العملاء الخارجيين</div><div class="v">'+fmt(tc)+'</div></div><div class="kpi n"><div class="l">الصافي</div><div class="v" style="color:'+(net<0?'var(--red)':'var(--green)')+'">'+fmt(net)+'</div></div><div class="kpi o"><div class="l">منها مرتبات منصرفة</div><div class="v">'+fmt(sal)+'</div></div>'+(pend>0?'<div class="kpi o"><div class="l">مرتبات مستحقة لم تُصرف</div><div class="v">'+fmt(pend)+'</div></div>':'');
   const mm=[...new Set([...E,...R,...C].map(x=>(x.date||'').slice(0,7)).filter(Boolean))].sort();
   const by=(rows,m)=>sum(rows.filter(x=>(x.date||'').startsWith(m)));
   // الصافي شهرياً
-  let h='<thead><tr><th>الشهر</th><th class="num">إيرادات</th><th class="num">مصروفات</th><th class="num">عملاء</th><th class="num">الصافي</th></tr></thead><tbody>';
-  mm.forEach(m=>{const r=by(R,m),e=by(E,m),c=by(C,m),n=r-e-c;h+='<tr><td>'+m+'</td><td class="num">'+fmt(r)+'</td><td class="num">'+fmt(e)+'</td><td class="num">'+fmt(c)+'</td><td class="num" style="color:'+(n<0?'var(--red)':'var(--green)')+'">'+fmt(n)+'</td></tr>'});
-  h+='<tr class="grp"><td>الإجمالي</td><td class="num">'+fmt(tr)+'</td><td class="num">'+fmt(te)+'</td><td class="num">'+fmt(tc)+'</td><td class="num">'+fmt(net)+'</td></tr></tbody>';
+  let h='<thead><tr><th>الشهر</th><th class="num">إيرادات</th><th class="num">مصروفات</th><th class="num">عملاء</th><th class="num">الصافي</th><th class="num">منها مرتبات</th></tr></thead><tbody>';
+  mm.forEach(m=>{const r=by(R,m),e=by(E,m),c=by(C,m),n=r-e-c;h+='<tr><td>'+m+'</td><td class="num">'+fmt(r)+'</td><td class="num">'+fmt(e)+'</td><td class="num">'+fmt(c)+'</td><td class="num" style="color:'+(n<0?'var(--red)':'var(--green)')+'">'+fmt(n)+'</td><td class="num">'+fmt(sumCat(E,m))+'</td></tr>'});
+  h+='<tr class="grp"><td>الإجمالي</td><td class="num">'+fmt(tr)+'</td><td class="num">'+fmt(te)+'</td><td class="num">'+fmt(tc)+'</td><td class="num">'+fmt(net)+'</td><td class="num">'+fmt(sal)+'</td></tr></tbody>';
   $('#netm').innerHTML=mm.length?h:'<tbody><tr><td class="empty">لا توجد بيانات</td></tr></tbody>';
   // المصروفات: قسم × شهر
   const groups={};
@@ -1535,6 +1652,19 @@ function countUp(el){
   requestAnimationFrame(step);
 }
 let animNext=true;
+let srIO=null;
+(function(){
+  if(window.IntersectionObserver)srIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;srIO.unobserve(el);el.classList.add('in');el.querySelectorAll&&el.querySelectorAll('.kpi .v').forEach(n=>{if(n.dataset.cu){delete n.dataset.cu;countUp(n)}})}}),{threshold:.08,rootMargin:'0px 0px -6% 0px'});
+  // شريط تقدّم التمرير + زر العودة للأعلى + حركة الخلفية
+  const bar=document.createElement('div');bar.id='sprog';document.body.appendChild(bar);
+  const up=document.createElement('button');up.id='totop';up.type='button';up.setAttribute('aria-label','العودة للأعلى');up.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';up.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});document.body.appendChild(up);
+  let tk=false;
+  const upd=()=>{tk=false;const y=window.scrollY||0,h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.transform='scaleX('+(h>0?Math.min(1,y/h):0)+')';
+    up.classList.toggle('show',y>500);
+    const bg=document.getElementById('bgfx');if(bg)bg.style.setProperty('--sy',(y*.12).toFixed(1)+'px')};
+  addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});addEventListener('resize',upd);upd();
+})();
 function pageAnim(){
   const v=document.getElementById('view');if(!v)return;
   const bar=document.getElementById('pgbar');if(bar){bar.classList.remove('go');void bar.offsetWidth;bar.classList.add('go')}
@@ -1542,13 +1672,14 @@ function pageAnim(){
   [...v.children].forEach(el=>{if(el.hasAttribute('data-sec'))items.push(...el.children);else items.push(el)});
   let i=0;
   items.forEach(el=>{
+    if(el.getBoundingClientRect().top>innerHeight*.92){el.classList.remove('rise');el.classList.add('sr');srIO&&srIO.observe(el);if(el.classList.contains('kpis'))el.querySelectorAll('.v').forEach(n=>n.dataset.cu='1');return}
     if(el.classList.contains('kpis')){el.querySelectorAll('.kpi').forEach((k,j)=>{k.style.setProperty('--j',j);k.classList.remove('kpipop');void k.offsetWidth;k.classList.add('kpipop');const n=k.querySelector('.v');if(n)countUp(n)});i++;return}
     el.style.setProperty('--i',i++);el.classList.remove('rise');void el.offsetWidth;el.classList.add('rise');
   });
   v.querySelectorAll('tbody tr').forEach((tr,k)=>{if(k<18){tr.style.setProperty('--r',k);tr.classList.remove('rowin');void tr.offsetWidth;tr.classList.add('rowin')}});
 }
 function go(v){animNext=true;view=v;location.hash=v;render()}
-const DOCK=['entry','dash','revenues','expenses','clients','pay','track','safe','fin','settings'];
+const DOCK=['entry','dash','revenues','expenses','clients','pay','tax','track','safe','fin','settings'];
 function renderNav(){
   const dock=$('#pnav'),items=DOCK.filter(k=>viewOk(k)),sig=items.join();
   if(dock.dataset.sig!==sig){
@@ -1569,6 +1700,7 @@ function render(){
   else if(view==='track')renderTrack();
   else if(view==='safe')renderSafe();
   else if(view==='pay')renderPay();
+  else if(view==='tax')renderTax();
   else if(view==='fin')renderFin();
   else renderSettings();
   refreshLists();
@@ -1579,6 +1711,7 @@ function onData(c){
   if(c==='invoices'){if(view==='track')trackBody();return}
   if(c==='treasury'||c==='dues'){if(view==='safe')safeBody();return}
   if(c==='payroll'){if(view==='pay')payBody();else if(view==='entry')renderEntryStats();return}
+  if(c==='taxpay'||c==='einv'){if(view==='tax')taxBody();return}
   refreshLists();
   if(view==='entry'){renderEntryStats();const cs=$('#f_category');if(eo&&eo.col==='expenses'&&cs&&cs.options.length-1!==allCategories().length){const cur=cs.value;mountEntryForm('expenses',eo.panel.querySelector('.epb'));const n=$('#f_category');if(n)n.value=cur}}
   else if(view===c)tableBody(c);
@@ -1607,7 +1740,7 @@ store.onAuth(u=>{
   $('#av').textContent=u?(String(u.email||'I').trim()[0]||'I').toUpperCase():'I';
   if(u&&!started){
     started=true;
-    [...COLNAMES,'invoices','treasury','dues','payroll'].filter(c=>treasurer?(c==='treasury'||c==='dues'):(!viewer||(c!=='treasury'&&c!=='dues'&&c!=='payroll'))).forEach(c=>store.subscribe(c,rows=>{data[c]=rows;onData(c)}));
+    [...COLNAMES,'invoices','treasury','dues','payroll','taxpay','einv'].filter(c=>treasurer?(c==='treasury'||c==='dues'):(!viewer||(c!=='treasury'&&c!=='dues'&&c!=='payroll'&&c!=='taxpay'&&c!=='einv'))).forEach(c=>store.subscribe(c,rows=>{data[c]=rows;onData(c)}));
     render();
   }
 });
