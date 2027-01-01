@@ -608,6 +608,8 @@ tbody tr{transition:background .2s}
  املأ هذه البيانات من: Firebase Console > Project settings > Your apps > Web app > firebaseConfig
  إن تركتها فارغة يعمل الموقع في "وضع تجريبي" ويحفظ على هذا الجهاز فقط. -->
 <script>
+/* Supabase: عند تعبئة url و key يعمل الموقع على Supabase بدل Firebase */
+window.SUPABASE_CONFIG = {url:"",key:""};
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyDYjn66sxmF5_lrQ3LqDZ8pjtOhALOaX6E",
   authDomain: "infra-ing.firebaseapp.com",
@@ -746,9 +748,12 @@ const sum=a=>a.reduce((s,x)=>s+(Number(x.amount)||0),0);
 
 /* ============================ طبقة البيانات ============================ */
 const cfg=window.FIREBASE_CONFIG||{};
-const FB=!!(cfg.apiKey&&cfg.projectId);
+const SBC=window.SUPABASE_CONFIG||{};
+const SB=!!(SBC.url&&SBC.key);
+const FB=!!(cfg.apiKey&&cfg.projectId)&&!SB;
+const LIVE=FB||SB;
 let store;
-if(!FB){
+if(!FB&&!SB){
   const mem={};const subs={};
   const load=c=>{try{return JSON.parse(localStorage.getItem('infra_v1_'+c)||'[]')}catch(e){return mem[c]||[]}};
   const save=(c,a)=>{mem[c]=a;try{localStorage.setItem('infra_v1_'+c,JSON.stringify(a))}catch(e){}};
@@ -767,6 +772,48 @@ if(!FB){
     onAuth(cb){setTimeout(()=>cb({email:'وضع تجريبي'}),0)},
     async signIn(){},async signOut(){},
     resetLocal(){COLNAMES.forEach(c=>save(c,[]));COLNAMES.forEach(emit)}
+  };
+}else if(SB){
+  let sb;
+  try{const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(SBC.url,SBC.key,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){document.body.innerHTML='<p style="padding:30px;font-family:Cairo,Tahoma;text-align:center">تعذّر تحميل Supabase — تأكد من اتصال الإنترنت ثم أعد تحميل الصفحة.</p>';throw e}
+  const listeners={},cache={};let chan=null,curEmail='';
+  const rowOf=r=>({...(r.data||{}),id:r.id});
+  const emit=c=>(listeners[c]||[]).forEach(f=>f(Object.values(cache[c]||{}).map(x=>({...x}))));
+  const put=(c,id,d)=>{(cache[c]=cache[c]||{})[id]={...d,id};emit(c)};
+  const strip=o=>{const {id,...r}=o;return r};
+  const chunks=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
+  const genId=()=>{const a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,20)};
+  const ensureChan=()=>{if(chan)return;chan=sb.channel('infra-records').on('postgres_changes',{event:'*',schema:'public',table:'records'},p=>{
+    if(p.eventType==='DELETE'){const o=p.old||{};if(o.col&&cache[o.col]&&cache[o.col][o.id]){delete cache[o.col][o.id];emit(o.col)}return}
+    const n=p.new;if(!n||!listeners[n.col])return;(cache[n.col]=cache[n.col]||{})[n.id]=rowOf(n);emit(n.col);
+  }).subscribe()};
+  const fetchAll=async c=>{let all=[],from=0;for(;;){const {data:d,error}=await sb.from('records').select('id,data').eq('col',c).order('id').range(from,from+999);if(error)throw error;all.push(...d);if(d.length<1000)break;from+=1000}return all};
+  store={
+    mode:'supabase',
+    subscribe(c,cb){
+      (listeners[c]=listeners[c]||[]).push(cb);ensureChan();
+      fetchAll(c).then(rows=>{cache[c]=cache[c]||{};rows.forEach(r=>{cache[c][r.id]=rowOf(r)});emit(c)}).catch(e=>{console.error(e);toast('مشكلة في الاتصال بقاعدة البيانات: '+(e.message||e.code));cache[c]=cache[c]||{};emit(c)});
+    },
+    async add(c,o){const id=genId(),d=strip(o);const {error}=await sb.from('records').insert({col:c,id,data:d,by:curEmail});if(error)throw error;put(c,id,d);return id},
+    async update(c,id,o){
+      let cur=cache[c]&&cache[c][id];
+      if(!cur){const {data:r,error:e0}=await sb.from('records').select('data').eq('col',c).eq('id',id).maybeSingle();if(e0)throw e0;cur=r?r.data:{}}
+      const d={...strip(cur),...o};delete d.id;
+      const {error}=await sb.from('records').update({data:d}).eq('col',c).eq('id',id);if(error)throw error;put(c,id,d);
+    },
+    async remove(c,id){const {error}=await sb.from('records').delete().eq('col',c).eq('id',id);if(error)throw error;if(cache[c])delete cache[c][id];emit(c)},
+    async removeMany(c,ids){for(const ch of chunks(ids,200)){const {error}=await sb.from('records').delete().eq('col',c).in('id',ch);if(error)throw error;ch.forEach(id=>{if(cache[c])delete cache[c][id]})}emit(c)},
+    async importRows(c,rows){for(const ch of chunks(rows,500)){const {error}=await sb.from('records').upsert(ch.map(r=>({col:c,id:String(r.id||genId()),data:strip(r),by:'import'})),{onConflict:'col,id'});if(error)throw error;ch.forEach(r=>{if(r.id)put(c,String(r.id),strip(r))})}},
+    async putFile(file){
+      const fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      const {error}=await sb.storage.from('files').upload(fid,file,{contentType:file.type||'application/pdf',upsert:true});if(error)throw error;
+      return {fid,n:1,name:file.name,size:file.size,type:file.type||'application/pdf'};
+    },
+    async getFile(meta){const {data:b,error}=await sb.storage.from('files').download(meta.fid);if(error)throw error;return b},
+    async delFile(meta){await sb.storage.from('files').remove([meta.fid])},
+    onAuth(cb){sb.auth.onAuthStateChange((ev,ses)=>{const em=ses&&ses.user?ses.user.email:'';if(ev==='TOKEN_REFRESHED'||(em===curEmail&&ev!=='INITIAL_SESSION'&&ev!=='SIGNED_OUT'))return;curEmail=em;setTimeout(()=>cb(em?{email:em}:null),0)})},
+    async signIn(e,p){const {error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)throw error},
+    async signOut(){await sb.auth.signOut()}
   };
 }else{
   const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
@@ -1592,7 +1639,7 @@ function duesBody(box){
 /* ============================ الإعدادات ============================ */
 function renderSettings(){
   const counts=COLNAMES.map(c=>SCHEMA[c].sheet+': '+data[c].length).join(' — ');
-  $('#view').innerHTML='<div class="card" style="margin-bottom:16px"><h2>حالة النظام</h2>'+(FB?'<p>متصل بـ Firebase (مشروع <b dir="ltr">'+esc(cfg.projectId)+'</b>). البيانات مشتركة بين كل الأجهزة.</p>':'<div class="note"><b>وضع تجريبي:</b> تُحفظ البيانات على هذا الجهاز فقط. للعمل من أكثر من جهاز املأ <code dir="ltr">FIREBASE_CONFIG</code> في أول ملف index.html.</div>')+'<p class="muted" id="cnt">'+counts+'</p></div>'
+  $('#view').innerHTML='<div class="card" style="margin-bottom:16px"><h2>حالة النظام</h2>'+(LIVE?'<p>متصل بـ '+(SB?'Supabase':'Firebase')+' (مشروع <b dir="ltr">'+esc(SB?SBC.url.replace('https://','').split('.')[0]:cfg.projectId)+'</b>). البيانات مشتركة بين كل الأجهزة.</p>':'<div class="note"><b>وضع تجريبي:</b> تُحفظ البيانات على هذا الجهاز فقط. للعمل من أكثر من جهاز املأ <code dir="ltr">FIREBASE_CONFIG</code> في أول ملف index.html.</div>')+'<p class="muted" id="cnt">'+counts+'</p></div>'
   +'<div class="card" style="margin-bottom:16px"><h2>استيراد بيانات الإكسيل</h2><p class="muted">اختر ملف <b dir="ltr">infra-data.json</b>. الاستيراد آمن عند تكراره (لا يكرّر العمليات).</p><input type="file" id="imp" accept=".json,application/json"><div class="status hidden" id="impst"></div><div class="actions"><button class="btn ghost danger sm" id="delimp" style="color:#fff">حذف البيانات المستوردة فقط</button></div></div>'
   +'<div class="card"><h2>نسخة احتياطية</h2><p class="muted">تنزيل كل البيانات في ملف JSON.</p><div class="actions"><button class="btn ghost" id="bk">تنزيل نسخة احتياطية</button>'+(FB?'':'<button class="btn danger" id="reset">مسح بيانات الوضع التجريبي</button>')+'</div></div>';
   $('#imp').onchange=async e=>{
@@ -1720,7 +1767,7 @@ function onData(c){
   else if(view==='settings'){const c=$('#cnt');if(c)c.textContent=COLNAMES.map(k=>SCHEMA[k].sheet+': '+data[k].length).join(' — ')}
 }
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==view&&VIEWS.some(v=>v[0]===h)&&viewOk(h)){animNext=true;view=h;render()}});
-$('#mode').textContent=FB?'متصل':'وضع تجريبي';$('#mode').className='badge'+(FB?'':' demo');
+$('#mode').textContent=LIVE?'متصل':'وضع تجريبي';$('#mode').className='badge'+(LIVE?'':' demo');
 $('#logout').onclick=()=>store.signOut();$('#logout2').onclick=()=>store.signOut();
 $('#loginForm').onsubmit=async e=>{
   e.preventDefault();const er=$('#lErr');er.classList.add('hidden');$('#lBtn').disabled=true;
@@ -1736,7 +1783,7 @@ store.onAuth(u=>{
   $('#login').classList.toggle('hidden',!!u);
   $('#who').textContent=u?u.email+(viewer?' (عرض فقط)':treasurer?' (الخزنة فقط)':''):'';
   $('#whoT').textContent=$('#who').textContent;
-  $('#logout').classList.toggle('hidden',!(u&&FB));$('#logout2').classList.toggle('hidden',!(u&&FB));
+  $('#logout').classList.toggle('hidden',!(u&&LIVE));$('#logout2').classList.toggle('hidden',!(u&&LIVE));
   $('#av').textContent=u?(String(u.email||'I').trim()[0]||'I').toUpperCase():'I';
   if(u&&!started){
     started=true;
