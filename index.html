@@ -601,6 +601,37 @@ tbody tr{transition:background .2s}
 @media print{#sprog,#totop{display:none!important}.sr{opacity:1!important;transform:none!important;filter:none!important}}
 </style>
 
+<style id="v6">
+@media screen{
+.seccards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.seccard{background:var(--glass);border-radius:26px;padding:20px 22px;box-shadow:var(--shadow),inset 0 0 0 1px var(--glb);backdrop-filter:blur(14px)}
+.seccard .sn{font-weight:800;color:var(--hd);font-size:16px}.seccard .sn span{font-weight:600;color:var(--mute);font-size:12.5px;margin-inline-start:6px}
+.seccard .sv{font-size:28px;font-weight:800;color:var(--hd);margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.seccard .sb{height:9px;border-radius:9px;background:rgba(123,30,58,.12);overflow:hidden}.seccard .sb i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--green),#5bc38a);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.seccard .sf{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:9px}
+.pgrp .pgh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}.pgrp .pgh h3{margin:0}.pgrp .pgh .muted{margin-inline-start:auto}
+.pgtot{display:flex;gap:26px;flex-wrap:wrap;align-items:center;padding:18px 26px}.pgtot b{font-variant-numeric:tabular-nums}
+tr.clk{cursor:pointer}tr.clk:hover td{background:var(--navy-t)}
+.pkg{margin:14px 0;border:1px solid var(--line);border-radius:18px;padding:8px 14px}
+.pkh,.pki{display:flex;align-items:center;gap:10px;padding:8px 2px;cursor:pointer}
+.pki{border-top:1px dashed var(--line)}.pki span{flex:1}.pki em{font-style:normal;font-weight:700;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pkg input[type=checkbox]{width:19px;height:19px;accent-color:var(--navy)}
+#pk{max-height:52vh;overflow:auto;margin:6px 0}
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.ccard{position:relative;overflow:hidden;text-align:right;border:0;cursor:pointer;font-family:inherit;color:var(--ink);display:flex;flex-direction:column;gap:6px;padding:22px 22px 20px;border-radius:28px;background:linear-gradient(160deg,color-mix(in srgb,var(--purple) 13%,var(--glass)),var(--glass) 62%);backdrop-filter:blur(14px);box-shadow:var(--shadow),inset 0 0 0 1px var(--glb);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s;animation:ccin .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*45ms)}
+@keyframes ccin{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.ccard:hover{transform:translateY(-7px);box-shadow:0 26px 46px -24px var(--purple),inset 0 0 0 1px var(--glb)}
+.cav{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:21px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--purple),#a066c8)}
+.cnm{font-size:18px;font-weight:800;color:var(--hd);margin-top:6px;line-height:1.35}
+.ctot{font-size:27px;font-weight:800;color:var(--purple);font-variant-numeric:tabular-nums}.ctot small{font-size:13px;color:var(--mute);font-weight:600}
+.cbar{height:7px;border-radius:7px;background:rgba(122,58,150,.13);overflow:hidden}.cbar i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--purple),#b98bd8)}
+.cmeta{font-size:13px;color:var(--mute)}.cmeta b{color:var(--hd)}
+.cpj{display:flex;gap:6px;flex-wrap:wrap}.cpj em{font-style:normal;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--purple) 13%,transparent);color:var(--purple)}
+}
+@media screen{.cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cs{border-radius:20px;padding:14px 18px;background:var(--navy-t);display:flex;flex-direction:column;gap:4px}.cs.big{grid-column:1/-1;background:linear-gradient(135deg,var(--navy),#5a1429);color:#fff}.cs span{font-size:13px;color:var(--mute);font-weight:600}.cs.big span{color:var(--gold)}.cs b{font-size:19px;color:var(--hd);font-variant-numeric:tabular-nums}.cs.big b{font-size:34px;color:#fff}.cs small{font-size:14px;font-weight:600}}
+@media print{body.ps .slip h2{font-size:20px}}
+</style>
+
 </head>
 <body>
 
@@ -853,7 +884,7 @@ if(!FB&&!SB){
 }
 
 /* ============================ الحالة ============================ */
-const data={expenses:[],revenues:[],clients:[],invoices:[],treasury:[],dues:[],payroll:[],taxpay:[],einv:[]};
+const data={expenses:[],revenues:[],clients:[],invoices:[],treasury:[],dues:[],payroll:[],staff:[],taxpay:[],einv:[]};
 const VIEWER_EMAILS=['dr.mostafa@ing.com'];
 const TREASURER_EMAILS=['infra.amira@ing.com'];
 let viewer=false,treasurer=false;
@@ -871,7 +902,7 @@ function refreshLists(){
   fillDL('dl_bank',uniqByFreq(data.revenues.map(x=>x.bank)));
   fillDL('dl_client',uniqByFreq(data.clients.map(x=>x.name)));
   fillDL('dl_taxtype',TAX_TYPES);
-  fillDL('dl_emp',uniqByFreq(data.payroll.map(x=>x.name)));
+  fillDL('dl_emp',uniqByFreq(data.payroll.map(x=>x.name).concat(data.staff.map(x=>x.name))));
   refreshDesc($('#f_category')?.value);
 }
 function refreshDesc(cat){fillDL('dl_desc',uniqByFreq(data.expenses.filter(x=>!cat||x.category===cat).map(x=>x.desc)))}
@@ -977,6 +1008,7 @@ function mountEntryForm(col,box){
   }
   const sc=SCHEMA[col];
   const init={date:lastKeep[col+'date']||today(),category:lastKeep.category||''};
+  if(col==='clients'&&lastKeep.cname){init.name=lastKeep.cname;lastKeep.cname=''}
   const f=buildForm(col,init,{submitLabel:'تسجيل '+sc.title,onSubmit:async(v,form,st)=>{
     await store.add(col,{...v,t:Date.now()});
     form.querySelectorAll('input[type=file]').forEach(i=>i.value='');
@@ -1034,6 +1066,71 @@ async function closeEntry(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&eo)closeEntry()});
 
+
+
+/* ============================ بطاقات العملاء ============================ */
+const cst={q:'',sort:'total',open:''};
+function clientGroups(){
+  const m=new Map();
+  data.clients.forEach(x=>{const n=String(x.name||'غير محدد').trim()||'غير محدد';if(!m.has(n))m.set(n,[]);m.get(n).push(x)});
+  return [...m.entries()].map(([name,rows])=>{
+    rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const dates=rows.map(r=>r.date).filter(Boolean).sort();
+    return {name,rows,total:sum(rows),n:rows.length,first:dates[0]||'',last:dates[dates.length-1]||'',lastAmt:(rows[0]||{}).amount||0,projects:[...new Set(rows.map(r=>r.project).filter(Boolean))]};
+  });
+}
+function renderClientCards(){
+  $('#view').innerHTML='<div class="card"><div class="tools" style="margin-bottom:0"><h2 style="margin:0;color:var(--purple)">العملاء الخارجيين</h2><span style="margin-inline-start:auto"></span><input class="grow" id="cq" placeholder="بحث باسم العميل أو المشروع..." value="'+esc(cst.q)+'"><select id="cso"><option value="total"'+(cst.sort==='total'?' selected':'')+'>الأعلى تحويلاً</option><option value="last"'+(cst.sort==='last'?' selected':'')+'>الأحدث تحويلاً</option><option value="name"'+(cst.sort==='name'?' selected':'')+'>الاسم</option></select><button class="btn ghost sm" id="ctb">عرض السجل</button><button class="btn sm" id="caddn" style="background:var(--purple)">+ دفعة جديدة</button></div><p class="muted" id="csum" style="margin:10px 0 0"></p></div><div class="ccards" id="ccards"></div>';
+  $('#cq').oninput=e=>{cst.q=e.target.value;clientCardsBody()};
+  $('#cso').onchange=e=>{cst.sort=e.target.value;clientCardsBody()};
+  $('#ctb').onclick=()=>{ui.cview='table';renderTable('clients')};
+  $('#caddn').onclick=()=>{pendingEntry='clients';go('entry')};
+  clientCardsBody();
+}
+function clientCardsBody(){
+  const box=$('#ccards');if(!box){refreshClientModal();return}
+  const q=cst.q.trim().toLowerCase();
+  let g=clientGroups();const all=sum(data.clients);
+  g=g.filter(c=>!q||c.name.toLowerCase().includes(q)||c.projects.some(p=>p.toLowerCase().includes(q)));
+  g.sort(cst.sort==='name'?(a,b)=>a.name.localeCompare(b.name,'ar'):cst.sort==='last'?(a,b)=>String(b.last).localeCompare(String(a.last)):(a,b)=>b.total-a.total);
+  $('#csum').textContent=g.length+' عميل — إجمالي ما تم تحويله '+fmt(sum(g.flatMap(c=>c.rows)))+' ج.م';
+  box.innerHTML=g.length?g.map((c,i)=>'<button type="button" class="ccard" data-cn="'+esc(c.name)+'" style="--i:'+Math.min(i,12)+'"><span class="cav">'+esc(c.name.trim()[0]||'؟')+'</span><span class="cnm">'+esc(c.name)+'</span><span class="ctot">'+fmt(c.total)+' <small>ج.م</small></span><span class="cbar"><i style="width:'+(all?Math.max(3,Math.round(c.total/all*100)):0)+'%"></i></span><span class="cmeta"><b>'+c.n+'</b> دفعة · آخر تحويل <b>'+esc(c.last||'—')+'</b> ('+fmt(c.lastAmt)+')</span>'+(c.projects.length?'<span class="cpj">'+c.projects.slice(0,3).map(p=>'<em>'+esc(p)+'</em>').join('')+(c.projects.length>3?'<em>+'+(c.projects.length-3)+'</em>':'')+'</span>':'')+'</button>').join(''):'<div class="card"><div class="empty">لا يوجد عملاء مسجلون — سجّل أول دفعة من صفحة التسجيل</div></div>';
+  box.querySelectorAll('.ccard').forEach(b=>b.onclick=()=>clientModal(b.dataset.cn));
+  refreshClientModal();
+}
+function clientDetailHTML(c){
+  const byP={};c.rows.forEach(r=>{const p=r.project||'بدون مشروع';byP[p]=(byP[p]||0)+(+r.amount||0)});
+  return '<div class="cstats"><div class="cs big"><span>إجمالي ما تم تحويله</span><b>'+fmt(c.total)+' <small>ج.م</small></b></div><div class="cs"><span>عدد الدفعات</span><b>'+c.n+'</b></div><div class="cs"><span>أول تحويل</span><b>'+esc(c.first||'—')+'</b></div><div class="cs"><span>آخر تحويل</span><b>'+esc(c.last||'—')+'</b></div></div>'+
+   (Object.keys(byP).length>1||c.projects.length?'<h3 style="margin:18px 0 8px">حسب المشروع</h3><div class="cpj" style="margin-bottom:6px">'+Object.entries(byP).sort((a,b)=>b[1]-a[1]).map(([p,v])=>'<em>'+esc(p)+' — '+fmt(v)+'</em>').join('')+'</div>':'')+
+   '<h3 style="margin:18px 0 8px">سجل التحويلات</h3><div class="tw"><table><thead><tr><th>التاريخ</th><th>المشروع</th><th class="num">المبلغ</th><th>ملاحظات</th><th class="noprint"></th></tr></thead><tbody>'+c.rows.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.project||'')+'</td><td class="num"><b>'+fmt(x.amount)+'</b></td><td>'+esc(x.note||'')+'</td><td class="act noprint"><button class="ib" title="تعديل" data-ced="'+x.id+'">✏️</button><button class="ib" title="حذف" data-crm="'+x.id+'">🗑</button></td></tr>').join('')+'<tr class="grp"><td colspan="2">الإجمالي</td><td class="num">'+fmt(c.total)+'</td><td colspan="2"></td></tr></tbody></table></div>';
+}
+function clientModal(name){
+  cst.open=name;
+  let m=document.getElementById('cmodal');if(m)m.remove();
+  m=document.createElement('div');m.className='modal';m.id='cmodal';
+  m.innerHTML='<div class="box" style="width:min(860px,96vw);max-width:none"><div class="tools" style="margin-bottom:10px"><h2 style="margin:0;color:var(--purple)">'+esc(name)+'</h2><span style="margin-inline-start:auto"></span><button class="btn sm ghost" id="cpr">🖨️ كشف حساب</button><button class="btn sm" id="cnw" style="background:var(--purple)">+ دفعة جديدة</button><button class="btn sm ghost" id="ccl">إغلاق</button></div><div id="cbody"></div></div>';
+  document.body.appendChild(m);
+  const close=()=>{cst.open='';m.remove()};
+  m.addEventListener('click',e=>{if(e.target===m)close()});m.querySelector('#ccl').onclick=close;
+  m.querySelector('#cnw').onclick=()=>{close();lastKeep.cname=name;pendingEntry='clients';go('entry')};
+  m.querySelector('#cpr').onclick=()=>{const c=clientGroups().find(x=>x.name===name);if(c)printHTML('<h2 style="margin:6px 0">'+esc(name)+'</h2>'+'<table><thead><tr><th>التاريخ</th><th>المشروع</th><th class="num">المبلغ (ج.م)</th><th>ملاحظات</th></tr></thead><tbody>'+c.rows.slice().reverse().map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.project||'')+'</td><td class="num">'+fmt(x.amount)+'</td><td>'+esc(x.note||'')+'</td></tr>').join('')+'<tr class="tot"><td colspan="2">الإجمالي ('+c.n+' دفعة)</td><td class="num">'+fmt(c.total)+'</td><td></td></tr></tbody></table>','كشف حساب العميل — '+name)};
+  refreshClientModal();
+}
+function refreshClientModal(){
+  const m=document.getElementById('cmodal');if(!m||!cst.open)return;
+  const c=clientGroups().find(x=>x.name===cst.open);
+  if(!c){m.remove();cst.open='';return}
+  const b=m.querySelector('#cbody');b.innerHTML=clientDetailHTML(c);
+  b.querySelectorAll('[data-ced]').forEach(x=>x.onclick=()=>editRow('clients',x.dataset.ced));
+  b.querySelectorAll('[data-crm]').forEach(x=>x.onclick=()=>delRow('clients',x.dataset.crm));
+}
+function printHTML(html,title){
+  let el=document.getElementById('pslip');if(!el){el=document.createElement('div');el.id='pslip';document.body.appendChild(el)}
+  el.innerHTML='<section class="slip">'+PHEADER(title).replace(' — '+perLabel(),'')+html+'</section>';
+  document.body.classList.add('ps');
+  const done=()=>{document.body.classList.remove('ps');window.removeEventListener('afterprint',done)};
+  window.addEventListener('afterprint',done);setTimeout(()=>{window.print();setTimeout(done,1500)},80);
+}
 
 /* ============================ الضرائب والفواتير الإلكترونية ============================ */
 const tx={tab:'pay',q:'',month:''};
@@ -1113,6 +1210,9 @@ async function taxDel(id){
 const monthLabel=m=>{if(!/^\d{4}-\d{2}$/.test(m||''))return m||'';const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'})};
 const prevMonth=m=>{const [y,mo]=m.split('-');const d=new Date(+y,+mo-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const netOf=v=>Math.round(((+v.basic||0)+(+v.allow||0)+(+v.bonus||0)-(+v.deduct||0)-(+v.advance||0))*100)/100;
+const SECTIONS=[['admin','الإدارة والحسابات'],['office','مهندسو المكتب'],['site','مهندسو الإشراف']];
+const secName=k=>(SECTIONS.find(s=>s[0]===k)||[0,'غير مصنف'])[1];
+const secOpts=cur=>SECTIONS.map(s=>'<option value="'+s[0]+'"'+(s[0]===cur?' selected':'')+'>'+s[1]+'</option>').join('');
 function payForm(vals,{onSubmit,submitLabel,onCancel,idp}){
   idp=idp||'p_';
   const f=document.createElement('form');f.autocomplete='off';f.style.setProperty('--accent','var(--gold-d)');
@@ -1121,17 +1221,23 @@ function payForm(vals,{onSubmit,submitLabel,onCancel,idp}){
    '<div class="f" data-k="month"><label>شهر الكشف <b>*</b></label><input id="'+idp+'month" type="month" value="'+esc(vals.month||today().slice(0,7))+'"></div>'+
    '<div class="f" data-k="name"><label>اسم الموظف <b>*</b></label><input id="'+idp+'name" type="text" list="dl_emp" value="'+esc(vals.name||'')+'"></div>'+
    '<div class="f" data-k="job"><label>الوظيفة</label><input id="'+idp+'job" type="text" value="'+esc(vals.job||'')+'"></div>'+
+   '<div class="f" data-k="section"><label>القسم</label><select id="'+idp+'section">'+secOpts(vals.section||'office')+'</select></div>'+
+   '<div class="f" data-k="project" id="'+idp+'pjw"><label>المشروع (لمهندسي الإشراف)</label><input id="'+idp+'project" type="text" list="dl_proj" value="'+esc(vals.project||'')+'"></div>'+
    money('basic','المرتب الأساسي',1)+money('allow','بدلات')+money('bonus','حوافز ومكافآت')+money('deduct','خصومات')+money('advance','سلف مخصومة')+
    '<div class="f" data-k="note"><label>ملاحظات</label><input id="'+idp+'note" type="text" value="'+esc(vals.note||'')+'"></div></div>'+
    '<div class="paynet"><span>صافي المرتب المستحق</span><b id="'+idp+'net">0</b></div><div class="status hidden" data-st></div><div class="actions"><button class="btn" data-sub>'+submitLabel+'</button>'+(onCancel?'<button type="button" class="btn ghost" data-cancel>إلغاء</button>':'')+'</div>';
   const g=k=>f.querySelector('#'+idp+k);
-  const get=()=>{const v={};['month','name','job','note'].forEach(k=>v[k]=g(k).value.trim());['basic','allow','bonus','deduct','advance'].forEach(k=>{const n=parseMoney(g(k).value);v[k]=isFinite(n)?Math.round(n*100)/100:0});v.net=netOf(v);return v};
+  const pj=()=>{f.querySelector('#'+idp+'pjw').style.display=g('section').value==='site'?'':'none'};
+  g('section').addEventListener('change',pj);pj();
+  const get=()=>{const v={};['month','name','job','note','section'].forEach(k=>v[k]=g(k).value.trim());v.project=v.section==='site'?g('project').value.trim():'';['basic','allow','bonus','deduct','advance'].forEach(k=>{const n=parseMoney(g(k).value);v[k]=isFinite(n)?Math.round(n*100)/100:0});v.net=netOf(v);return v};
   const calc=()=>{g('net').textContent=fmt(get().net)+' ج.م'};
   f.addEventListener('input',calc);f.addEventListener('paycalc',calc);calc();
   g('name').addEventListener('change',()=>{
     const nm=g('name').value.trim();if(!nm||g('basic').value)return;
-    const last=data.payroll.filter(x=>x.name===nm).sort((a,b)=>(b.month||'').localeCompare(a.month||'')||(b.t||0)-(a.t||0))[0];if(!last)return;
+    const last=data.payroll.filter(x=>x.name===nm).sort((a,b)=>(b.month||'').localeCompare(a.month||'')||(b.t||0)-(a.t||0))[0]||data.staff.find(x=>x.name===nm);if(!last)return;
     if(!g('job').value)g('job').value=last.job||'';
+    if(last.section){g('section').value=last.section;pj()}
+    if(last.project)g('project').value=last.project;
     ['basic','allow','bonus','deduct'].forEach(k=>{g(k).value=last[k]?String(last[k]):''});calc();
   });
   f.addEventListener('submit',async e=>{
@@ -1141,6 +1247,7 @@ function payForm(vals,{onSubmit,submitLabel,onCancel,idp}){
     if(!v.name)return err('يجب تعبئة: اسم الموظف','name');
     if(!(v.basic>0))return err('أدخل المرتب الأساسي (أكبر من صفر)','basic');
     if(v.net<0)return err('الخصومات والسلف أكبر من إجمالي المرتب','deduct');
+    if(v.section==='site'&&!v.project)return err('اكتب اسم المشروع لمهندس الإشراف','project');
     const b=f.querySelector('[data-sub]');b.disabled=true;
     try{await onSubmit(v,f,st)}catch(ex){console.error(ex);err('تعذّر الحفظ — '+(ex.code||ex.message||'حدثت مشكلة'),'name')}
     b.disabled=false;
@@ -1148,36 +1255,148 @@ function payForm(vals,{onSubmit,submitLabel,onCancel,idp}){
   f.querySelector('[data-cancel]')?.addEventListener('click',onCancel);
   return f;
 }
-const pf={month:'',q:''};
-function payRows(){const q=pf.q.trim().toLowerCase();return data.payroll.filter(x=>x.month===pf.month&&(!q||[x.name,x.job].some(v=>String(v||'').toLowerCase().includes(q)))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'ar'))}
+const pf={month:'',q:'',tab:'sheet'};
+const secOf=x=>SECTIONS.some(s=>s[0]===x.section)?x.section:'other';
+function groupSheet(rows){
+  const out=[];
+  [...SECTIONS.map(s=>s[0]),'other'].forEach(sec=>{
+    const r=rows.filter(x=>secOf(x)===sec);if(!r.length)return;
+    if(sec==='site'){[...new Set(r.map(x=>x.project||'بدون مشروع'))].sort((a,b)=>a.localeCompare(b,'ar')).forEach(p=>out.push({sec,title:'مهندسو الإشراف — '+p,rows:r.filter(x=>(x.project||'بدون مشروع')===p)}))}
+    else out.push({sec,title:secName(sec),rows:r});
+  });
+  return out;
+}
+const byName=(a,b)=>String(a.name).localeCompare(String(b.name),'ar');
+function payRows(){const q=pf.q.trim().toLowerCase();return data.payroll.filter(x=>x.month===pf.month&&(!q||[x.name,x.job,x.project].some(v=>String(v||'').toLowerCase().includes(q)))).sort(byName)}
 function renderPay(){
   if(!pf.month)pf.month=today().slice(0,7);
-  $('#view').innerHTML='<div class="tools noprint"><h2 style="margin:0">المرتبات</h2><span style="margin-inline-start:auto"></span><button class="btn sm ghost" id="pcopy">نسخ كشف الشهر السابق</button><button class="btn sm ghost" id="pslips">طباعة كل القسائم</button><button class="btn sm" style="background:var(--gold);color:#4a0f20" id="pprt">🖨️ طباعة الكشف</button><button class="btn sm" style="background:var(--navy)" id="padd">＋ إضافة موظف</button></div>'+
-   '<div class="tools noprint"><input type="month" id="pmo" value="'+esc(pf.month)+'"><input class="grow" id="pq" placeholder="بحث باسم الموظف أو الوظيفة..." value="'+esc(pf.q)+'"></div><div id="pprint"></div><div id="pbody"></div>';
-  $('#pmo').onchange=e=>{if(e.target.value){pf.month=e.target.value;payBody()}};
-  $('#pq').oninput=e=>{pf.q=e.target.value;payBody();const n=$('#pq');if(n){n.focus();n.setSelectionRange(99,99)}};
-  $('#padd').onclick=()=>payModal();
-  $('#pcopy').onclick=copyPrevPay;
-  $('#pprt').onclick=()=>{$('#pprint').innerHTML=PHEADER('كشف مرتبات شهر '+monthLabel(pf.month)).replace(' — '+perLabel(),'');window.print()};
-  $('#pslips').onclick=()=>printSlips(payRows());
+  const T=(k,l)=>'<button data-pt="'+k+'"'+(pf.tab===k?' class="on"':'')+'>'+l+'</button>';
+  $('#view').innerHTML='<div class="tools noprint"><h2 style="margin:0">المرتبات</h2></div><div class="seg4 noprint">'+T('sheet','كشف الشهر')+T('staff','الموظفون')+T('sum','ملخص الأشهر')+'</div><div id="pprint"></div><div id="pbody"></div>';
+  document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{pf.tab=b.dataset.pt;renderPay()});
   payBody();
 }
 function payBody(){
-  const box=$('#pbody');if(!box)return;
+  if(!$('#pbody'))return;
+  if(pf.tab==='staff')return staffBody();
+  if(pf.tab==='sum')return sumBody();
+  sheetBody();
+}
+function sheetBody(){
+  const box=$('#pbody');
   const all=data.payroll.filter(x=>x.month===pf.month),rows=payRows();
-  const tot=sum(all.map(x=>({amount:x.net}))),paid=sum(all.filter(x=>x.paid).map(x=>({amount:x.net})));
-  const T=k=>rows.reduce((s,x)=>s+(+x[k]||0),0);
-  box.innerHTML='<div class="kpis"><div class="kpi n"><div class="l">إجمالي صافي المرتبات — '+monthLabel(pf.month)+'</div><div class="v">'+fmt(tot)+'</div></div><div class="kpi g"><div class="l">تم صرفه</div><div class="v">'+fmt(paid)+'</div></div><div class="kpi r"><div class="l">المتبقي للصرف</div><div class="v">'+fmt(tot-paid)+'</div></div><div class="kpi p"><div class="l">عدد الموظفين</div><div class="v">'+all.length+'</div></div></div>'+
-   '<div class="card"><div class="tw"><table><thead><tr><th>الموظف</th><th>الوظيفة</th><th class="num">الأساسي</th><th class="num">بدلات</th><th class="num">حوافز</th><th class="num">خصومات</th><th class="num">سلف</th><th class="num">الصافي</th><th>الحالة</th><th class="sigc">التوقيع</th><th class="noprint"></th></tr></thead><tbody>'+
-   (rows.length?rows.map(x=>'<tr><td><b>'+esc(x.name)+'</b>'+(x.note?'<div class="muted" style="font-size:12px">'+esc(x.note)+'</div>':'')+'</td><td>'+esc(x.job||'')+'</td><td class="num">'+fmt(x.basic)+'</td><td class="num">'+(x.allow?fmt(x.allow):'—')+'</td><td class="num">'+(x.bonus?fmt(x.bonus):'—')+'</td><td class="num">'+(x.deduct?fmt(x.deduct):'—')+'</td><td class="num">'+(x.advance?fmt(x.advance):'—')+'</td><td class="num"><b>'+fmt(x.net)+'</b></td><td>'+(x.paid?'<span class="ptag" style="background:var(--green-t);color:var(--green)">✔ مصروف '+esc(x.paidDate||'')+'</span>':'<span class="ptag" style="background:var(--red-t);color:var(--red)">غير مصروف</span>')+'</td><td class="sigc"></td><td class="act noprint" style="white-space:nowrap">'+(x.paid?'<button class="btn sm ghost" data-unpay="'+x.id+'">إلغاء الصرف</button>':'<button class="btn sm" style="background:var(--green)" data-pay1="'+x.id+'">صرف</button>')+'<button class="ib" title="قسيمة المرتب" data-slip="'+x.id+'">🧾</button><button class="ib" title="تعديل" data-pedit="'+x.id+'">✏️</button><button class="ib" title="حذف" data-pdel="'+x.id+'">🗑</button></td></tr>').join('')+
-     '<tr class="grp"><td colspan="2">الإجمالي ('+rows.length+')</td><td class="num">'+fmt(T('basic'))+'</td><td class="num">'+fmt(T('allow'))+'</td><td class="num">'+fmt(T('bonus'))+'</td><td class="num">'+fmt(T('deduct'))+'</td><td class="num">'+fmt(T('advance'))+'</td><td class="num">'+fmt(T('net'))+'</td><td></td><td class="sigc"></td><td class="noprint"></td></tr>'
-    :'<tr><td colspan="11" class="empty">لا يوجد موظفون في كشف هذا الشهر — أضف موظفاً أو انسخ كشف الشهر السابق</td></tr>')+
-   '</tbody></table></div></div>';
+  const net=l=>l.reduce((s,x)=>s+(+x.net||0),0);
+  const tot=net(all),paidL=all.filter(x=>x.paid),paid=net(paidL);
+  const secCards=[...SECTIONS.map(s=>s[0]),'other'].map(sec=>{
+    const l=all.filter(x=>secOf(x)===sec);if(!l.length)return '';
+    const t=net(l),p=net(l.filter(x=>x.paid)),pc=t?Math.round(p/t*100):0;
+    return '<div class="seccard"><div class="sn">'+secName(sec)+' <span>'+l.length+' موظف</span></div><div class="sv">'+fmt(t)+'</div><div class="sb"><i style="width:'+pc+'%"></i></div><div class="sf"><span style="color:var(--green)">مصروف '+fmt(p)+'</span><span style="color:var(--red)">متبقي '+fmt(t-p)+'</span></div></div>';
+  }).join('');
+  box.innerHTML='<div class="tools noprint"><label class="muted">الشهر</label><input type="month" id="pmo" value="'+esc(pf.month)+'"><input class="grow" id="pq" placeholder="بحث باسم الموظف أو الوظيفة أو المشروع..." value="'+esc(pf.q)+'"></div>'+
+   '<div class="kpis"><div class="kpi n"><div class="l">إجمالي مرتبات '+monthLabel(pf.month)+'</div><div class="v">'+fmt(tot)+'</div></div><div class="kpi g"><div class="l">تم صرفه ('+paidL.length+' موظف)</div><div class="v">'+fmt(paid)+'</div></div><div class="kpi r"><div class="l">لم يُصرف بعد ('+(all.length-paidL.length)+' موظف)</div><div class="v">'+fmt(tot-paid)+'</div></div><div class="kpi p"><div class="l">عدد موظفي الكشف</div><div class="v">'+all.length+'</div></div></div>'+
+   (secCards?'<div class="seccards">'+secCards+'</div>':'')+
+   '<div class="tools noprint"><button class="btn sm" style="background:var(--navy)" id="pprep">＋ تجهيز الكشف من الموظفين</button><button class="btn sm ghost" id="padd">＋ موظف خارج القائمة</button><button class="btn sm" style="background:var(--green)" id="ppayall">صرف كل المتبقي</button><span style="margin-inline-start:auto"></span><button class="btn sm ghost" id="pcopy">نسخ الشهر السابق</button><button class="btn sm ghost" id="pslips">طباعة القسائم</button><button class="btn sm" style="background:var(--gold);color:#4a0f20" id="pprt">🖨️ طباعة الكشف</button></div>'+
+   '<div id="pgroups"></div>';
+  $('#pmo').onchange=e=>{if(e.target.value){pf.month=e.target.value;sheetBody()}};
+  $('#pq').oninput=e=>{pf.q=e.target.value;groupsBody()};
+  $('#pprep').onclick=prepModal;$('#padd').onclick=()=>payModal();$('#ppayall').onclick=payAll;$('#pcopy').onclick=copyPrevPay;
+  $('#pslips').onclick=()=>printSlips(payRows());
+  $('#pprt').onclick=()=>{$('#pprint').innerHTML=PHEADER('كشف مرتبات شهر '+monthLabel(pf.month)).replace(' — '+perLabel(),'');window.print()};
+  groupsBody();
+}
+function groupsBody(){
+  const box=$('#pgroups');if(!box)return;
+  const rows=payRows(),grp=groupSheet(rows),T=(l,k)=>l.reduce((s,x)=>s+(+x[k]||0),0);
+  const tr=x=>'<tr><td><b>'+esc(x.name)+'</b>'+(x.note?'<div class="muted" style="font-size:12px">'+esc(x.note)+'</div>':'')+'</td><td>'+esc(x.job||'')+'</td><td class="num">'+fmt(x.basic)+'</td><td class="num">'+(x.allow?fmt(x.allow):'—')+'</td><td class="num">'+(x.bonus?fmt(x.bonus):'—')+'</td><td class="num">'+(x.deduct?fmt(x.deduct):'—')+'</td><td class="num">'+(x.advance?fmt(x.advance):'—')+'</td><td class="num"><b>'+fmt(x.net)+'</b></td><td>'+(x.paid?'<span class="ptag" style="background:var(--green-t);color:var(--green)">✔ '+esc(x.paidDate||'مصروف')+'</span>':'<span class="ptag" style="background:var(--red-t);color:var(--red)">غير مصروف</span>')+'</td><td class="sigc"></td><td class="act noprint" style="white-space:nowrap">'+(x.paid?'<button class="btn sm ghost" data-unpay="'+x.id+'">إلغاء الصرف</button>':'<button class="btn sm" style="background:var(--green)" data-pay1="'+x.id+'">صرف</button>')+'<button class="ib" title="قسيمة المرتب" data-slip="'+x.id+'">🧾</button><button class="ib" title="تعديل" data-pedit="'+x.id+'">✏️</button><button class="ib" title="حذف" data-pdel="'+x.id+'">🗑</button></td></tr>';
+  box.innerHTML=grp.length?grp.map(g=>'<div class="card pgrp"><div class="pgh"><h3>'+esc(g.title)+'</h3><span class="muted">'+g.rows.length+' موظف — الصافي <b>'+fmt(T(g.rows,'net'))+'</b> — مصروف <b style="color:var(--green)">'+fmt(T(g.rows.filter(x=>x.paid),'net'))+'</b></span></div><div class="tw"><table><thead><tr><th>الموظف</th><th>الوظيفة</th><th class="num">الأساسي</th><th class="num">بدلات</th><th class="num">حوافز</th><th class="num">خصومات</th><th class="num">سلف</th><th class="num">الصافي</th><th>الحالة</th><th class="sigc">التوقيع</th><th class="noprint"></th></tr></thead><tbody>'+g.rows.map(tr).join('')+'</tbody></table></div></div>').join('')+
+    '<div class="card pgtot"><b>إجمالي الكشف ('+rows.length+' موظف)</b><span>الصافي <b>'+fmt(T(rows,'net'))+'</b></span><span>مصروف <b style="color:var(--green)">'+fmt(T(rows.filter(x=>x.paid),'net'))+'</b></span><span>متبقي <b style="color:var(--red)">'+fmt(T(rows.filter(x=>!x.paid),'net'))+'</b></span></div>'
+   :'<div class="card"><div class="empty">لا يوجد موظفون في كشف هذا الشهر — اضغط «تجهيز الكشف من الموظفين» واختر من سيُحوَّل لهم</div></div>';
   box.querySelectorAll('[data-pay1]').forEach(b=>b.onclick=()=>payOne(b.dataset.pay1));
   box.querySelectorAll('[data-unpay]').forEach(b=>b.onclick=()=>unpayOne(b.dataset.unpay));
   box.querySelectorAll('[data-slip]').forEach(b=>b.onclick=()=>printSlips([data.payroll.find(r=>r.id===b.dataset.slip)]));
   box.querySelectorAll('[data-pedit]').forEach(b=>b.onclick=()=>payModal(data.payroll.find(r=>r.id===b.dataset.pedit)));
   box.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>payDel(b.dataset.pdel));
+}
+/* ---- ملخص الأشهر ---- */
+function sumBody(){
+  const box=$('#pbody'),months=[...new Set(data.payroll.map(x=>x.month).filter(Boolean))].sort().reverse();
+  const net=l=>l.reduce((s,x)=>s+(+x.net||0),0);
+  const yr=today().slice(0,4),yl=data.payroll.filter(x=>(x.month||'').startsWith(yr)),yp=yl.filter(x=>x.paid);
+  box.innerHTML='<div class="kpis"><div class="kpi g"><div class="l">إجمالي المرتبات المصروفة عام '+yr+'</div><div class="v">'+fmt(net(yp))+'</div></div><div class="kpi r"><div class="l">مرتبات لم تُصرف بعد</div><div class="v">'+fmt(net(yl)-net(yp))+'</div></div><div class="kpi p"><div class="l">عدد الأشهر المسجلة</div><div class="v">'+months.length+'</div></div></div>'+
+   '<div class="card"><h3>ملخص المرتبات شهرياً</h3><div class="tw"><table><thead><tr><th>الشهر</th><th class="num">الموظفون</th><th class="num">الإجمالي</th><th class="num">تم صرفه</th><th class="num">المتبقي</th><th class="num">إدارة وحسابات</th><th class="num">مهندسو المكتب</th><th class="num">مهندسو الإشراف</th><th>الحالة</th></tr></thead><tbody>'+
+   (months.length?months.map(m=>{const l=data.payroll.filter(x=>x.month===m),p=l.filter(x=>x.paid),sp=s=>fmt(net(p.filter(x=>secOf(x)===s)));
+     return '<tr class="clk" data-gm="'+m+'"><td><b>'+monthLabel(m)+'</b></td><td class="num">'+p.length+' / '+l.length+'</td><td class="num">'+fmt(net(l))+'</td><td class="num" style="color:var(--green)"><b>'+fmt(net(p))+'</b></td><td class="num" style="color:var(--red)">'+fmt(net(l)-net(p))+'</td><td class="num">'+sp('admin')+'</td><td class="num">'+sp('office')+'</td><td class="num">'+sp('site')+'</td><td>'+(p.length===l.length?'<span class="ptag" style="background:var(--green-t);color:var(--green)">✔ مكتمل</span>':p.length?'<span class="ptag" style="background:var(--gold-t,#f6ecd2);color:var(--gold-d)">جزئي</span>':'<span class="ptag" style="background:var(--red-t);color:var(--red)">لم يُصرف</span>')+'</td></tr>'}).join('')
+   :'<tr><td colspan="9" class="empty">لا توجد كشوف مرتبات بعد</td></tr>')+'</tbody></table></div><p class="muted" style="margin:12px 0 0">الأعمدة الثلاثة الأخيرة تعرض ما تم صرفه فعلاً لكل قسم. اضغط على أي شهر لفتح كشفه.</p></div>';
+  box.querySelectorAll('[data-gm]').forEach(r=>r.onclick=()=>{pf.month=r.dataset.gm;pf.tab='sheet';renderPay()});
+}
+/* ---- الموظفون ---- */
+function staffBody(){
+  const box=$('#pbody'),list=data.staff.slice().sort(byName),T=(l,k)=>l.reduce((s,x)=>s+(+x[k]||0),0);
+  const row=x=>'<tr'+(x.active===false?' style="opacity:.5"':'')+'><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.job||'')+'</td><td class="num">'+fmt(x.basic)+'</td><td class="num">'+(x.allow?fmt(x.allow):'—')+'</td><td class="num"><b>'+fmt((+x.basic||0)+(+x.allow||0))+'</b></td><td>'+(x.active===false?'<span class="ptag" style="background:var(--red-t);color:var(--red)">موقوف</span>':'<span class="ptag" style="background:var(--green-t);color:var(--green)">على رأس العمل</span>')+'</td><td class="act"><button class="ib" title="تعديل" data-sed="'+x.id+'">✏️</button><button class="ib" title="حذف" data-srm="'+x.id+'">🗑</button></td></tr>';
+  const head='<thead><tr><th>الاسم</th><th>الوظيفة</th><th class="num">الأساسي</th><th class="num">بدلات</th><th class="num">الإجمالي</th><th>الحالة</th><th></th></tr></thead>';
+  const blocks=groupSheet(list.map(x=>({...x}))).map(g=>'<div class="card pgrp"><div class="pgh"><h3>'+esc(g.title)+'</h3><span class="muted">'+g.rows.length+' موظف — إجمالي المرتبات الأساسية <b>'+fmt(T(g.rows,'basic')+T(g.rows,'allow'))+'</b></span></div><div class="tw"><table>'+head+'<tbody>'+g.rows.map(row).join('')+'</tbody></table></div></div>').join('');
+  box.innerHTML='<div class="tools noprint"><span class="muted">قائمة الموظفين الدائمة — منها تجهّز كشف كل شهر.</span><span style="margin-inline-start:auto"></span><button class="btn sm" style="background:var(--navy)" id="sadd">＋ إضافة موظف</button></div>'+
+   '<div class="kpis"><div class="kpi p"><div class="l">إجمالي الموظفين</div><div class="v">'+list.length+'</div></div><div class="kpi n"><div class="l">إجمالي المرتبات الشهرية المعتادة</div><div class="v">'+fmt(T(list.filter(x=>x.active!==false),'basic')+T(list.filter(x=>x.active!==false),'allow'))+'</div></div></div>'+
+   (blocks||'<div class="card"><div class="empty">لا يوجد موظفون — أضف الموظفين مرة واحدة ثم جهّز كشف كل شهر منهم</div></div>');
+  $('#sadd').onclick=()=>staffModal();
+  box.querySelectorAll('[data-sed]').forEach(b=>b.onclick=()=>staffModal(data.staff.find(r=>r.id===b.dataset.sed)));
+  box.querySelectorAll('[data-srm]').forEach(b=>b.onclick=async()=>{const x=data.staff.find(r=>r.id===b.dataset.srm);if(x&&confirm('حذف '+x.name+' من قائمة الموظفين؟ (كشوف المرتبات السابقة لا تتأثر)')){await store.remove('staff',x.id);toast('تم الحذف')}});
+}
+function staffModal(x){
+  x=x||{};
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="box"><h2>'+(x.id?'تعديل بيانات موظف':'إضافة موظف')+'</h2><form autocomplete="off" style="--accent:var(--gold-d)"><div class="grid">'+
+   '<div class="f"><label>الاسم <b>*</b></label><input id="s_name" value="'+esc(x.name||'')+'"></div>'+
+   '<div class="f"><label>الوظيفة</label><input id="s_job" value="'+esc(x.job||'')+'"></div>'+
+   '<div class="f"><label>القسم <b>*</b></label><select id="s_sec">'+secOpts(x.section||'office')+'</select></div>'+
+   '<div class="f" id="s_pjw"><label>المشروع <b>*</b></label><input id="s_project" list="dl_proj" value="'+esc(x.project||'')+'"></div>'+
+   '<div class="f amt"><label>المرتب الأساسي <b>*</b></label><input id="s_basic" inputmode="decimal" value="'+esc(x.basic??'')+'"></div>'+
+   '<div class="f amt"><label>بدلات ثابتة</label><input id="s_allow" inputmode="decimal" value="'+esc(x.allow||'')+'"></div>'+
+   '<div class="f"><label>الحالة</label><select id="s_act"><option value="1">على رأس العمل</option><option value="0"'+(x.active===false?' selected':'')+'>موقوف</option></select></div></div>'+
+   '<div class="status hidden" id="s_st"></div><div class="actions"><button class="btn" id="s_ok">حفظ</button><button type="button" class="btn ghost" id="s_no">إلغاء</button></div></form></div>';
+  document.body.appendChild(m);
+  const $s=q=>m.querySelector(q),pj=()=>{$s('#s_pjw').style.display=$s('#s_sec').value==='site'?'':'none'};
+  $s('#s_sec').onchange=pj;pj();$s('#s_no').onclick=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
+  $s('form').onsubmit=async e=>{
+    e.preventDefault();const st=$s('#s_st'),err=t=>{st.className='status err';st.textContent=t;st.classList.remove('hidden')};
+    const v={name:$s('#s_name').value.trim(),job:$s('#s_job').value.trim(),section:$s('#s_sec').value,project:$s('#s_sec').value==='site'?$s('#s_project').value.trim():'',basic:parseMoney($s('#s_basic').value),allow:parseMoney($s('#s_allow').value)||0,active:$s('#s_act').value==='1'};
+    if(!v.name)return err('اكتب اسم الموظف');if(!(v.basic>0))return err('أدخل المرتب الأساسي');if(v.section==='site'&&!v.project)return err('اكتب اسم المشروع');
+    try{if(x.id)await store.update('staff',x.id,v);else await store.add('staff',{...v,t:Date.now()});m.remove();toast('تم الحفظ ✓')}catch(ex){err('تعذّر الحفظ: '+(ex.code||ex.message))}
+  };
+}
+/* ---- تجهيز كشف الشهر: اختيار من سيُحوَّل لهم ---- */
+function prepModal(){
+  const staff=data.staff.filter(x=>x.active!==false).sort(byName);
+  if(!staff.length){toast('أضف الموظفين أولاً من تبويب «الموظفون»');pf.tab='staff';renderPay();return}
+  const inSheet=new Set(data.payroll.filter(x=>x.month===pf.month).map(x=>x.sid||x.name));
+  const m=document.createElement('div');m.className='modal';
+  const grp=groupSheet(staff.map(x=>({...x})));
+  m.innerHTML='<div class="box" style="width:min(640px,96vw);max-width:none"><h2>تجهيز كشف '+monthLabel(pf.month)+'</h2><p class="muted">حدّد الموظفين الذين سيُحوَّل لهم مرتب هذا الشهر. يمكنك بعدها تعديل أي مرتب (خصومات، حوافز، سلف).</p><div id="pk">'+
+   grp.map((g,gi)=>'<div class="pkg"><label class="pkh"><input type="checkbox" data-all="'+gi+'" checked> <b>'+esc(g.title)+'</b> <span class="muted">('+g.rows.length+')</span></label>'+g.rows.map(x=>{const has=inSheet.has(x.id)||inSheet.has(x.name);return '<label class="pki"><input type="checkbox" data-sid="'+x.id+'" data-g="'+gi+'"'+(has?' checked disabled':' checked')+'> <span>'+esc(x.name)+(x.job?' <i class="muted">— '+esc(x.job)+'</i>':'')+'</span><em>'+(has?'موجود في الكشف':fmt((+x.basic||0)+(+x.allow||0)))+'</em></label>'}).join('')+'</div>').join('')+
+   '</div><div class="actions"><button class="btn" id="pk_ok" style="background:var(--navy)"></button><button class="btn ghost" id="pk_no">إلغاء</button></div></div>';
+  document.body.appendChild(m);
+  const $s=q=>m.querySelector(q),sel=()=>[...m.querySelectorAll('[data-sid]:not(:disabled)')].filter(c=>c.checked);
+  const upd=()=>{const n=sel().length;$s('#pk_ok').textContent='إضافة '+n+' موظف إلى الكشف';$s('#pk_ok').disabled=!n};
+  m.addEventListener('change',e=>{const a=e.target.dataset.all;if(a!==undefined)m.querySelectorAll('[data-g="'+a+'"]:not(:disabled)').forEach(c=>c.checked=e.target.checked);upd()});upd();
+  $s('#pk_no').onclick=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)m.remove()});
+  $s('#pk_ok').onclick=async()=>{
+    const ids=sel().map(c=>c.dataset.sid);$s('#pk_ok').disabled=true;
+    try{for(const id of ids){const x=staff.find(s=>s.id===id),o={basic:+x.basic||0,allow:+x.allow||0,bonus:0,deduct:0,advance:0};
+      await store.add('payroll',{month:pf.month,sid:x.id,name:x.name,job:x.job||'',section:x.section,project:x.project||'',...o,net:netOf(o),note:'',paid:false,t:Date.now()})}
+      m.remove();toast('تمت إضافة '+ids.length+' موظف إلى الكشف ✓')}catch(ex){toast('تعذّر الحفظ: '+(ex.code||ex.message));$s('#pk_ok').disabled=false}
+  };
+}
+async function payAll(){
+  const l=data.payroll.filter(x=>x.month===pf.month&&!x.paid);if(!l.length){toast('لا توجد مرتبات متبقية');return}
+  const tot=l.reduce((s,x)=>s+(+x.net||0),0);
+  if(!confirm('صرف مرتبات '+l.length+' موظف بإجمالي '+fmt(tot)+' ج.م؟\nسيُسجَّل كل مرتب تلقائياً في المصروفات ضمن «مرتبات».'))return;
+  const tr=confirm('تسجّل حركات الصرف في الخزنة أيضاً؟');
+  try{for(const x of l)await doPay(x,tr);toast('تم صرف '+l.length+' مرتب ✓')}catch(e){toast('توقّف الصرف: '+(e.code||e.message))}
+}
+async function doPay(x,tr){
+  const dt=today(),desc='مرتب '+x.name+' — '+x.month;
+  const expId=await store.add('expenses',{date:dt,category:'مرتبات',desc,amount:x.net,note:'كشف المرتبات'+(x.project?' — '+x.project:''),t:Date.now()});
+  let trId=null;if(tr)trId=await store.add('treasury',{date:dt,kind:'out',amount:x.net,desc,party:x.name,payId:x.id,t:Date.now()});
+  await store.update('payroll',x.id,{paid:true,paidDate:dt,expId,trId:trId||null});
 }
 function payModal(x){
   const m=document.createElement('div');m.className='modal';
@@ -1205,14 +1424,7 @@ function payModal(x){
 async function payOne(id){
   const x=data.payroll.find(r=>r.id===id);if(!x||x.paid)return;
   if(!confirm('صرف مرتب '+x.name+' — '+fmt(x.net)+' ج.م؟\nسيُسجَّل تلقائياً في المصروفات ضمن تصنيف «مرتبات».'))return;
-  const dt=today(),desc='مرتب '+x.name+' — '+x.month;
-  try{
-    const expId=await store.add('expenses',{date:dt,category:'مرتبات',desc,amount:x.net,note:'كشف المرتبات',t:Date.now()});
-    let trId=null;
-    if(confirm('تسجّل الحركة في الخزنة أيضاً؟ (منصرف '+fmt(x.net)+')'))trId=await store.add('treasury',{date:dt,kind:'out',amount:x.net,desc,party:x.name,payId:id,t:Date.now()});
-    await store.update('payroll',id,{paid:true,paidDate:dt,expId,trId:trId||null});
-    toast('تم صرف المرتب وتسجيله ✓');
-  }catch(e){toast('تعذّر الحفظ: '+(e.code||e.message))}
+  try{await doPay(x,confirm('تسجّل الحركة في الخزنة أيضاً؟ (منصرف '+fmt(x.net)+')'));toast('تم صرف المرتب وتسجيله ✓')}catch(e){toast('تعذّر الحفظ: '+(e.code||e.message))}
 }
 async function unpayOne(id){
   const x=data.payroll.find(r=>r.id===id);if(!x||!x.paid)return;
@@ -1237,7 +1449,7 @@ async function copyPrevPay(){
   if(!src.length){toast('لا يوجد كشف لشهر '+monthLabel(pm));return}
   if(!add.length){toast('كل موظفي الشهر السابق موجودون بالفعل');return}
   if(!confirm('نسخ '+add.length+' موظف من كشف '+monthLabel(pm)+' إلى كشف '+monthLabel(pf.month)+'؟ (بدون السلف والصرف)'))return;
-  try{for(const x of add)await store.add('payroll',{month:pf.month,name:x.name,job:x.job||'',basic:x.basic,allow:x.allow||0,bonus:0,deduct:x.deduct||0,advance:0,net:netOf({basic:x.basic,allow:x.allow,deduct:x.deduct}),note:'',paid:false,t:Date.now()});toast('تم نسخ الكشف ✓')}
+  try{for(const x of add)await store.add('payroll',{month:pf.month,sid:x.sid||'',section:x.section||'office',project:x.project||'',name:x.name,job:x.job||'',basic:x.basic,allow:x.allow||0,bonus:0,deduct:x.deduct||0,advance:0,net:netOf({basic:x.basic,allow:x.allow,deduct:x.deduct}),note:'',paid:false,t:Date.now()});toast('تم نسخ الكشف ✓')}
   catch(e){toast('تعذّر النسخ: '+(e.code||e.message))}
 }
 function printSlips(list){
@@ -1279,6 +1491,7 @@ async function delRow(c,id){
 
 /* ============================ الجداول ============================ */
 function renderTable(col){
+  if(col==='clients'&&ui.cview!=='table')return renderClientCards();
   const sc=SCHEMA[col];
   const months=[...new Set(data[col].map(x=>(x.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
   $('#view').innerHTML='<div class="card"><h2 style="color:'+sc.color+'">'+sc.sheet+'</h2><div class="tools"><input class="grow" id="q" placeholder="بحث..." value="'+esc(ui.q)+'"><select id="mo"><option value="">كل الشهور</option>'+months.map(m=>'<option'+(m===ui.month?' selected':'')+'>'+m+'</option>').join('')+'</select>'+(col==='expenses'?'<select id="ct"><option value="">كل التصنيفات</option>'+allCategories().map(c=>'<option'+(c===ui.cat?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select>':'')+'<button class="btn ghost sm" id="csv">تصدير CSV</button><button class="btn sm" id="addnew" style="background:'+sc.color+'">+ إضافة</button><span class="sum" id="tsum"></span></div><div class="tw" id="tbl"></div></div>';
@@ -1286,6 +1499,7 @@ function renderTable(col){
   $('#mo').onchange=e=>{ui.month=e.target.value;ui.limit=200;tableBody(col)};
   $('#ct')&&($('#ct').onchange=e=>{ui.cat=e.target.value;ui.limit=200;tableBody(col)});
   $('#csv').onclick=()=>exportCSV(col);
+  if(col==='clients'){const b=document.createElement('button');b.className='btn ghost sm';b.textContent='عرض البطاقات';b.onclick=()=>{ui.cview='cards';renderTable('clients')};$('#csv').before(b)}
   $('#addnew').onclick=()=>{pendingEntry=col;go('entry')};
   tableBody(col);
 }
@@ -1294,6 +1508,7 @@ function filtered(col){
   return sortRows(data[col]).filter(x=>(!ui.month||(x.date||'').startsWith(ui.month))&&(col!=='expenses'||!ui.cat||x.category===ui.cat)&&(!q||Object.values(x).some(v=>String(v).toLowerCase().includes(q))));
 }
 function tableBody(col){
+  if(col==='clients'&&ui.cview!=='table'){clientCardsBody();return}
   const t=$('#tbl');if(!t)return;
   const rows=filtered(col),cols=TABLE_COLS[col];
   $('#tsum').textContent=rows.length+' عملية — الإجمالي '+fmt(sum(rows))+' ج.م';
@@ -1757,7 +1972,7 @@ function render(){
 function onData(c){
   if(c==='invoices'){if(view==='track')trackBody();return}
   if(c==='treasury'||c==='dues'){if(view==='safe')safeBody();return}
-  if(c==='payroll'){if(view==='pay')payBody();else if(view==='entry')renderEntryStats();return}
+  if(c==='payroll'||c==='staff'){if(view==='pay')payBody();else if(view==='entry')renderEntryStats();return}
   if(c==='taxpay'||c==='einv'){if(view==='tax')taxBody();return}
   refreshLists();
   if(view==='entry'){renderEntryStats();const cs=$('#f_category');if(eo&&eo.col==='expenses'&&cs&&cs.options.length-1!==allCategories().length){const cur=cs.value;mountEntryForm('expenses',eo.panel.querySelector('.epb'));const n=$('#f_category');if(n)n.value=cur}}
@@ -1787,7 +2002,7 @@ store.onAuth(u=>{
   $('#av').textContent=u?(String(u.email||'I').trim()[0]||'I').toUpperCase():'I';
   if(u&&!started){
     started=true;
-    [...COLNAMES,'invoices','treasury','dues','payroll','taxpay','einv'].filter(c=>treasurer?(c==='treasury'||c==='dues'):(!viewer||(c!=='treasury'&&c!=='dues'&&c!=='payroll'&&c!=='taxpay'&&c!=='einv'))).forEach(c=>store.subscribe(c,rows=>{data[c]=rows;onData(c)}));
+    [...COLNAMES,'invoices','treasury','dues','payroll','staff','taxpay','einv'].filter(c=>treasurer?(c==='treasury'||c==='dues'):(!viewer||(c!=='treasury'&&c!=='dues'&&c!=='payroll'&&c!=='staff'&&c!=='taxpay'&&c!=='einv'))).forEach(c=>store.subscribe(c,rows=>{data[c]=rows;onData(c)}));
     render();
   }
 });
